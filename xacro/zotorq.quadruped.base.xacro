@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+
+<xacro:root xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <link name="base_link">
+        <visual>
+            <origin rpy="0 0 0" xyz="0 0 0" />
+            <geometry>
+                <mesh filename="${base_link_mesh_path}" />
+            </geometry>
+            <material name="silver"/>
+        </visual>
+        <xacro:if value="${base_link_extra_collision_file != ''}">
+            <xacro:include filename="${base_link_extra_collision_file}"/>
+            <!-- 约定：使用该 xacro 的文件需定义 macro base_link_extra_collision -->
+            <xacro:call macro="base_link_extra_collision" />
+        </xacro:if>
+        <inertial>
+            <origin 
+                rpy="0 0 0" 
+                xyz="${base_link_com_x} ${base_link_com_y} ${base_link_com_z}" />
+            <mass value="${base_link_mass}" />
+            <inertia
+                ixx="${base_link_ixx}" ixy="${base_link_ixy}" ixz="${base_link_ixz}"
+                iyy="${base_link_iyy}" iyz="${base_link_iyz}"
+                izz="${base_link_izz}" />
+        </inertial>
+    </link>
+
+    <xacro:macro name="base_load">
+        <joint name="base_load_fixed" type="fixed" dont_collapse="false">
+            <parent link="base_link" />
+            <child link="base_load" />
+            <origin
+                rpy="0 0 0"
+                xyz="0 0 0" />
+        </joint>
+        <link name="base_load">
+            <visual>
+                <origin rpy="0 0 0" xyz="0 0 0" />
+                <geometry>
+                    <mesh filename="${base_load_mesh_path}" />
+                </geometry>
+                <material name="silver"/>
+            </visual>
+            <!-- 约定：使用该 xacro:macro 的文件需定义 macro base_load_collision -->
+            <xacro:call macro="base_load_collision" />
+            <inertial>
+                <origin rpy="0 0 0" xyz="${base_load_com_x} ${base_load_com_y} ${base_load_com_z}" />
+                <mass value="${base_load_mass}" />
+                <inertia
+                    ixx="${base_load_ixx}" ixy="${base_load_ixy}" ixz="${base_load_ixz}"
+                    iyy="${base_load_iyy}" iyz="${base_load_iyz}"
+                    izz="${base_load_izz}" />
+            </inertial>
+        </link>
+    </xacro:macro>
+
+</xacro:root>

@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+
+<xacro:root xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <xacro:property name="PI" value="3.141592654" />
+
+    <xacro:include filename="zotorq.quadruped.mujoco.xacro" />
+    <xacro:include filename="zotorq.quadruped.materials.xacro" />
+    <xacro:include filename="zotorq.quadruped.base.xacro" />
+    <xacro:include filename="zotorq.quadruped.leg.xacro" />
+
+    <xacro:zotorq_quadruped_leg 
+        leg_name="FL" 
+        left_right_sign="1" front_rear_sign="1" />
+    <xacro:zotorq_quadruped_leg 
+        leg_name="FR" 
+        left_right_sign="-1" front_rear_sign="1" />
+    <xacro:zotorq_quadruped_leg 
+        leg_name="RL" 
+        left_right_sign="1" front_rear_sign="-1" />
+    <xacro:zotorq_quadruped_leg 
+        leg_name="RR" 
+        left_right_sign="-1" front_rear_sign="-1" />
+
+</xacro:root>

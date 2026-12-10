@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+
+<mujoco model="L1E_common_actuator_sensor" xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <xacro:property name="mjcf_file" value="L1E.common.mjcf" />
+    <xacro:include filename="L1E.actuator_sensor.mjcf.xacro" />
+</mujoco>

@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+
+<xacro:root xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <!-- xacro_extra_path 属性是相对于上层xacro的路径 -->
+    <xacro:property name="xacro_extra_path" value="../M6/xacro/extra" />
+
+    <!-- mesh_path 属性是相对于最终urdf或mjcf文件的路径 -->
+    <xacro:property name="mesh_path" value="../meshes" />
+
+    <xacro:include filename="../M6.property.xacro" />
+    <xacro:include filename="../../../xacro/zotorq.quadruped.urdf.xacro" />
+</xacro:root>

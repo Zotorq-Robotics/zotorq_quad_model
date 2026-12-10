@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+
+<xacro:root xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <xacro:macro name="base_load_collision" >
+        <!-- lidar -->
+        <collision>
+            <origin
+                xyz="0.251 0 0.1375"
+                rpy="0 0 0" />
+            <geometry>
+                <cylinder radius="0.066" length="0.14"/>
+            </geometry>
+        </collision>
+        <!-- upper camare -->
+        <collision>
+            <origin
+                xyz="0 0 0.2125"
+                rpy="0 0 0" />
+            <geometry>
+                <cylinder radius="0.10" length="0.29"/>
+            </geometry>
+        </collision>
+    </xacro:macro>
+
+    <!-- base load visual -->
+    <xacro:property 
+        name="base_load_mesh_path" 
+        value="${mesh_path}/M6_base_load.STL" />
+
+    <!-- base load inertial -->
+    <xacro:property name="base_load_mass" value="5.829" />
+
+    <xacro:property name="base_load_com_x" value="0.000059557" />
+    <xacro:property name="base_load_com_y" value="0.000000185" />
+    <xacro:property name="base_load_com_z" value="0.000150707" />
+
+    <xacro:property name="base_load_ixx" value="0.048584809" />
+    <xacro:property name="base_load_ixy" value="0.000023297" />
+    <xacro:property name="base_load_ixz" value="-0.011363626" />
+    <xacro:property name="base_load_iyy" value="0.11044553" />
+    <xacro:property name="base_load_iyz" value="-0.000022885" />
+    <xacro:property name="base_load_izz" value="0.089967559" />
+
+</xacro:root>

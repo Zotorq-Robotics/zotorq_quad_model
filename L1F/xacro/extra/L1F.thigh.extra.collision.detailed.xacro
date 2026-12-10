@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<xacro:root xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="thigh_extra_collision" params="left_right_sign front_rear_sign">
+    <collision>
+      <origin 
+        rpy="${PI*0.5} 0 0" 
+        xyz="0 ${-left_right_sign*((hip_link_length+(thigh_thickness+motor_thickness)*0.5-thigh_thickness)*0.5)} 0" />
+      <geometry>
+        <cylinder 
+          radius="${motor_radius}" 
+          length="${hip_link_length+(thigh_thickness+motor_thickness)*0.5}" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin rpy="0 0 0" xyz="-0.0325 0 -0.13"/>
+      <geometry>
+        <box size="0.065 ${thigh_thickness} 0.24"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin rpy="0 -0.65 0" xyz="-0.029 0 -0.272"/>
+      <geometry>
+        <box size="0.03 0.05 0.078"/>
+      </geometry>
+    </collision>
+  </xacro:macro>
+</xacro:root>

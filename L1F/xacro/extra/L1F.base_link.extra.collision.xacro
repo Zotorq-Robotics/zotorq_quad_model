@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+
+<xacro:root xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <xacro:macro name="base_link_extra_collision" >
+        <collision>
+            <origin rpy="0 0 0" xyz="0 0 ${-base_gasket_height*0.5}"/>
+            <geometry>
+                <box size="${base_link_length} ${base_link_width} ${base_link_height+base_gasket_height}"/>
+            </geometry>
+        </collision>
+        <collision>
+            <origin rpy="0 0 0" xyz="0.44 0 0"/>
+            <geometry>
+                <box size="0.055 0.17 0.19"/>
+            </geometry>
+        </collision>
+        <collision>
+            <origin rpy="0 0 0" xyz="-0.435 0 0"/>
+            <geometry>
+                <box size="0.03 0.15 0.19"/>
+            </geometry>
+        </collision>
+    </xacro:macro>
+
+</xacro:root>

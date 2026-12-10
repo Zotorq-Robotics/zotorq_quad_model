@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+
+<mujoco xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <xacro:include filename="../L1F.property.xacro"/>
+    <xacro:include filename="../../../xacro/mjcf/zotorq.quadruped.ground.mjcf.xacro"/>
+</mujoco>

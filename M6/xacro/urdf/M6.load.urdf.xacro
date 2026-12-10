@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+
+<robot name="M6_load" xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <xacro:include filename="../M6.base_load.property.xacro" />
+    <xacro:include filename="M6.urdf.xacro" />
+    <xacro:call macro="base_load" />
+</robot>

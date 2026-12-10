@@ -1,0 +1,176 @@
+<?xml version="1.0"?>
+
+<xacro:root xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <!-- base gasket size -->
+    <xacro:property name="base_gasket_height" value="0.035" />
+
+    <!-- base link visual -->
+    <xacro:property name="base_link_mesh_path" value="${mesh_path}/M6_trunk_simplify.STL" />
+
+    <!-- base link size -->
+    <xacro:property name="base_link_length" value="0.43" />
+    <xacro:property name="base_link_width" value="0.255" />
+    <xacro:property name="base_link_height" value="0.13" />
+
+    <xacro:property name="base_link_extra_collision_file" value="${xacro_extra_path}/M6.base_link.extra.collision.xacro" />
+
+    <!-- base link inertial -->
+    <xacro:property name="base_link_mass" value="13.884" />
+
+    <xacro:property name="base_link_com_x" value="-0.000007" />
+    <xacro:property name="base_link_com_y" value="-0.000087" />
+    <xacro:property name="base_link_com_z" value="-0.010357" />
+
+    <xacro:property name="base_link_ixx" value="0.084108945" />
+    <xacro:property name="base_link_ixy" value="-0.000512966" />
+    <xacro:property name="base_link_ixz" value="0.004127839" />
+    <xacro:property name="base_link_iyy" value="0.401988359" />
+    <xacro:property name="base_link_iyz" value="0.00029377" />
+    <xacro:property name="base_link_izz" value="0.4426559" />
+
+    <!-- motor size -->
+    <xacro:property name="motor_radius" value="0.0535" />
+    <xacro:property name="motor_thickness" value="0.048" />
+
+    <!-- abad joint pos -->
+    <xacro:property name="hip_joint_x" value="0.2885" />
+    <xacro:property name="hip_joint_y" value="0.07" />
+
+    <!-- abad joint limit -->
+    <xacro:property name="hip_joint_effort_limit" value="90.0" />
+    <xacro:property name="hip_joint_vel_limit" value="18.0" />
+    <xacro:property name="hip_joint_lower" value="-0.97" />
+    <xacro:property name="hip_joint_upper" value="0.97" />
+
+    <!-- abad joint dynamics -->
+    <xacro:property name="hip_joint_damping" value="0." />
+    <xacro:property name="hip_joint_friction" value="0" />
+    <xacro:property name="hip_joint_inertia" value="0.000145766" />
+    <xacro:property name="hip_joint_gear" value="18" />
+
+    <!-- hip link visual -->
+    <xacro:property 
+        name="hip_link_mesh_path" 
+        value="${mesh_path}/M6_hip_link.STL" />
+
+    <!-- hip link inertial -->
+    <xacro:property name="hip_link_mass" value="1.093" />
+
+    <xacro:property name="hip_link_com_x" value="-0.008513" />
+    <xacro:property name="hip_link_com_y" value="-0.009604" />
+    <xacro:property name="hip_link_com_z" value="0.000011" />
+
+    <xacro:property name="hip_link_ixx" value="0.001209161" />
+    <xacro:property name="hip_link_ixy" value="0.000027759" />
+    <xacro:property name="hip_link_ixz" value="0.000000467" />
+    <xacro:property name="hip_link_iyy" value="0.002116409" />
+    <xacro:property name="hip_link_iyz" value="-0.000000314" />
+    <xacro:property name="hip_link_izz" value="0.00168711" />
+
+    <!-- hip joint pos -->
+    <xacro:property name="hip_link_length" value="0.1055" />
+
+    <!-- hip joint limit -->
+    <xacro:property name="thigh_joint_effort_limit" value="90.0" />
+    <xacro:property name="thigh_joint_vel_limit" value="18.0" />
+    <xacro:property name="thigh_joint_lower" value="-1.2" />
+    <xacro:property name="thigh_joint_upper" value="2.4" />
+
+    <!-- hip joint dynamics -->
+    <xacro:property name="thigh_joint_damping" value="0." />
+    <xacro:property name="thigh_joint_friction" value="0" />
+    <xacro:property name="thigh_joint_inertia" value="0.000145766" />
+    <xacro:property name="thigh_joint_gear" value="18" />
+
+    <!-- thigh link visual -->
+    <xacro:property 
+        name="left_thigh_mesh_path" 
+        value="${mesh_path}/M6_left_thigh.STL" />
+    <xacro:property 
+        name="right_thigh_mesh_path" 
+        value="${mesh_path}/M6_right_thigh.STL" />
+
+    <!-- thigh link size -->
+    <xacro:property name="thigh_length" value="0.25" />
+    <xacro:property name="thigh_thickness" value="0.04" />
+
+    <xacro:property 
+        name="thigh_extra_collision_file" 
+        value="${xacro_extra_path}/M6.thigh.extra.collision.xacro" />
+
+    <xacro:property name="knee_radius" value="0.022" />
+    <xacro:property name="knee_thickness" value="0.043" />
+
+    <!-- thigh link inertial -->
+    <xacro:property name="thigh_mass" value="1.868" />
+
+    <xacro:property name="thigh_com_x" value="-0.002786" />
+    <xacro:property name="thigh_com_y" value="-0.029804" /> <!-- 与MIT浮动基模型中方向相反 -->
+    <xacro:property name="thigh_com_z" value="-0.041581" />
+
+    <xacro:property name="thigh_ixx" value="0.016065188" />
+    <xacro:property name="thigh_ixy" value="-0.000166242" />
+    <xacro:property name="thigh_ixz" value="0.000451425" />
+    <xacro:property name="thigh_iyy" value="0.015739055" />
+    <xacro:property name="thigh_iyz" value="-0.002265213" />
+    <xacro:property name="thigh_izz" value="0.003068738" />
+
+    <!-- knee joint limit -->
+    <xacro:property name="calf_joint_effort_limit" value="90.0" />
+    <xacro:property name="calf_joint_vel_limit" value="18.0" />
+    <xacro:property name="calf_joint_lower" value="-2.75" />
+    <xacro:property name="calf_joint_upper" value="-0.535" />
+
+    <!-- knee joint dynamics -->
+    <xacro:property name="calf_joint_damping" value="0." />
+    <xacro:property name="calf_joint_friction" value="0" />
+    <xacro:property name="calf_joint_inertia" value="0.000145766" />
+    <xacro:property name="calf_joint_gear" value="18" />
+
+    <!-- calf link visual -->
+    <xacro:property 
+        name="calf_mesh_path" 
+        value="${mesh_path}/M6_calf.STL" />
+
+    <!-- calf link collision -->
+    <xacro:property 
+        name="calf_extra_collision_file" 
+        value="${xacro_extra_path}/M6.calf.extra.collision.xacro" />
+
+    <!-- calf link size -->
+    <xacro:property name="calf_length" value="0.24" />
+    <xacro:property name="calf_thickness" value="0.017" />
+
+    <!-- calf link inertial -->
+    <xacro:property name="calf_mass" value="0.158" />
+
+    <xacro:property name="calf_com_x" value="0.007915" />
+    <xacro:property name="calf_com_y" value="0.000001" />
+    <xacro:property name="calf_com_z" value="-0.106121" />
+
+    <xacro:property name="calf_ixx" value="0.001264236" />
+    <xacro:property name="calf_ixy" value="-0.000000001" />
+    <xacro:property name="calf_ixz" value="-0.000074211" />
+    <xacro:property name="calf_iyy" value="0.00128619" />
+    <xacro:property name="calf_iyz" value="0.000000016" />
+    <xacro:property name="calf_izz" value="0.000033655" />
+
+    <!-- foot link size -->
+    <xacro:property name="foot_radius" value="0.025" />
+    <xacro:property name="foot_width" value="0.03" />
+
+    <!-- foot link inertial -->
+    <xacro:property name="foot_mass" value="0.042" />
+
+    <xacro:property name="foot_com_x" value="6.396e-06" />
+    <xacro:property name="foot_com_y" value="2.3e-08" />
+    <xacro:property name="foot_com_z" value="-4.423e-06" />
+
+    <xacro:property name="foot_ixx" value="9.207e-06" />
+    <xacro:property name="foot_ixy" value="-5e-09" />
+    <xacro:property name="foot_ixz" value="2.152e-06" />
+    <xacro:property name="foot_iyy" value="9.787e-06" />
+    <xacro:property name="foot_iyz" value="3e-09" />
+    <xacro:property name="foot_izz" value="8.036e-06" />
+
+</xacro:root>

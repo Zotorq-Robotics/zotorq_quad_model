@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+
+<xacro:root xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <!-- base gasket size -->
+    <xacro:property name="base_gasket_height" value="0.022" />
+
+    <!-- base link size -->
+    <xacro:property name="base_link_length" value="0.538" />
+    <xacro:property name="base_link_width" value="0.304" />
+    <xacro:property name="base_link_height" value="0.188" />
+
+    <!-- base link visual -->
+    <xacro:property name="base_link_mesh_path" value="${mesh_path}/L1E_trunk_load.STL" />
+
+    <xacro:property name="base_link_extra_collision_file" value="${xacro_extra_path}/L1E.base_link_load.extra.collision.xacro" />
+
+    <!-- base link inertial -->
+    <xacro:property name="base_link_mass" value="41.24602987" />
+
+    <xacro:property name="base_link_com_x" value="0.02148334" />
+    <xacro:property name="base_link_com_y" value="0.00268575" />
+    <xacro:property name="base_link_com_z" value="0.03432370" />
+
+    <xacro:property name="base_link_ixx" value="0.59492615" />
+    <xacro:property name="base_link_ixy" value="0.00512323" />
+    <xacro:property name="base_link_ixz" value="0.06506360" />
+    <xacro:property name="base_link_iyy" value="2.02756799" />
+    <xacro:property name="base_link_iyz" value="-0.00757207" />
+    <xacro:property name="base_link_izz" value="1.86137801" />
+        
+</xacro:root>

@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+
+<robot name="L1F_common" xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <xacro:include filename="../L1F.base_link.property.xacro" />
+    <xacro:include filename="L1F.urdf.xacro" />
+</robot>

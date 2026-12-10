@@ -1,0 +1,205 @@
+<?xml version="1.0"?>
+
+<xacro:root xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <xacro:macro 
+        name="zotorq_quadruped_leg" 
+        params="leg_name left_right_sign front_rear_sign">
+
+        <joint name="${leg_name}_hip_joint" type="revolute">
+            <parent link="base_link" />
+            <child link="${leg_name}_hip_link" />
+            <axis xyz="1 0 0" />
+            <origin
+                rpy="0 0 0"
+                xyz="${front_rear_sign*hip_joint_x} ${left_right_sign*hip_joint_y} 0" />
+            <limit
+                effort="${hip_joint_effort_limit}"
+                velocity="${hip_joint_vel_limit}"
+                lower="${hip_joint_lower}" upper="${hip_joint_upper}" />
+            <dynamics
+                damping="${hip_joint_damping}"
+                friction="${hip_joint_friction}" 
+                armature="${hip_joint_inertia*hip_joint_gear*hip_joint_gear}" />
+        </joint>
+
+        <link name="${leg_name}_hip_link">
+            <visual>
+                <origin
+                    rpy="${(1-left_right_sign)*PI*0.5} ${(1-front_rear_sign)*PI*0.5} 0.0"
+                    xyz="0 0 0" />
+                <geometry>
+                    <mesh filename="${hip_link_mesh_path}" />
+                </geometry>
+                <material name="grey" />
+            </visual>
+            <!-- <collision>
+                <origin
+                    rpy="${PI*0.5} 0 0"
+                    xyz="0 0 0" />
+                <geometry>
+                    <cylinder radius="${motor_radius}" length="${motor_thickness}" />
+                </geometry>
+            </collision> -->
+            <inertial>
+                <origin
+                    rpy="0 0 0"
+                    xyz="${front_rear_sign*hip_link_com_x} ${left_right_sign*hip_link_com_y} ${hip_link_com_z}" />
+                <mass value="${hip_link_mass}" />
+                <inertia
+                    ixx="${hip_link_ixx}"
+                    ixy="${(front_rear_sign*left_right_sign)*hip_link_ixy}"
+                    ixz="${front_rear_sign*hip_link_ixz}"
+                    iyy="${hip_link_iyy}"
+                    iyz="${left_right_sign*hip_link_iyz}"
+                    izz="${hip_link_izz}" />
+            </inertial>
+        </link>
+
+        <joint name="${leg_name}_thigh_joint" type="revolute">
+            <parent link="${leg_name}_hip_link" />
+            <child link="${leg_name}_thigh" />
+            <axis xyz="0 1 0" />
+            <origin
+                rpy="0 0 0"
+                xyz="0 ${left_right_sign*hip_link_length} 0" />
+            <limit
+                effort="${thigh_joint_effort_limit}"
+                velocity="${thigh_joint_vel_limit}"
+                lower="${thigh_joint_lower}" upper="${thigh_joint_upper}" />
+            <dynamics
+                damping="${thigh_joint_damping}"
+                friction="${thigh_joint_friction}" 
+                armature="${thigh_joint_inertia*thigh_joint_gear*thigh_joint_gear}" />
+        </joint>
+
+        <link name="${leg_name}_thigh">
+            <visual>
+                <origin
+                    rpy="0 0 0"
+                    xyz="0 0 0" />
+                <geometry>
+                    <xacro:if value="${left_right_sign > 0}">
+                        <mesh filename="${left_thigh_mesh_path}" />
+                    </xacro:if>
+                    <xacro:unless value="${left_right_sign > 0}">
+                        <mesh filename="${right_thigh_mesh_path}" />
+                    </xacro:unless>
+                </geometry>
+                <material name="silver" />
+            </visual>
+            <!-- <collision>
+                <origin
+                    rpy="${PI*0.5} 0 0"
+                    xyz="0 ${left_right_sign*(thigh_thickness*0.25-motor_thickness*0.25-hip_link_length*0.5)} 0" />
+                <geometry>
+                    <cylinder radius="${motor_radius}" length="${motor_thickness*0.5+hip_link_length+thigh_thickness*0.5}" />
+                </geometry>
+            </collision> -->
+            <!-- <collision>
+                <origin
+                    rpy="${PI*0.5} 0 0"
+                    xyz="0 0 0" />
+                <geometry>
+                    <cylinder radius="${motor_radius}" length="${thigh_thickness}" />
+                </geometry>
+            </collision> -->
+            <xacro:if value="${thigh_extra_collision_file != ''}">
+                <xacro:include filename="${thigh_extra_collision_file}"/>
+                <!-- 约定：使用该 xacro 的文件需定义 macro thigh_extra_collision(left_right_sign front_rear_sign) -->
+                <xacro:call 
+                    macro="thigh_extra_collision" 
+                    left_right_sign="${left_right_sign}"
+                    front_rear_sign="${front_rear_sign}"/>
+            </xacro:if>
+            <inertial>
+                <origin
+                    rpy="0 0 0"
+                    xyz="${thigh_com_x} ${left_right_sign*thigh_com_y} ${thigh_com_z}" />
+                <mass value="${thigh_mass}" />
+                <inertia
+                    ixx="${thigh_ixx}" ixy="${left_right_sign*thigh_ixy}" ixz="${thigh_ixz}"
+                    iyy="${thigh_iyy}" iyz="${left_right_sign*thigh_iyz}"
+                    izz="${thigh_izz}" />
+            </inertial>
+        </link>
+
+        <joint name="${leg_name}_calf_joint" type="revolute">
+            <parent link="${leg_name}_thigh" />
+            <child link="${leg_name}_calf" />
+            <axis xyz="0 1 0" />
+            <origin
+                rpy="0 0 0"
+                xyz="0 0 ${-thigh_length}" />
+            <limit
+                effort="${calf_joint_effort_limit}"
+                velocity="${calf_joint_vel_limit}"
+                lower="${calf_joint_lower}" upper="${calf_joint_upper}" />
+            <dynamics
+                damping="${calf_joint_damping}"
+                friction="${calf_joint_friction}" 
+                armature="${calf_joint_inertia*calf_joint_gear*calf_joint_gear}" />
+        </joint>
+
+        <link name="${leg_name}_calf">
+            <visual>
+                <origin
+                    rpy="0 0 0"
+                    xyz="0 0 0" />
+                <geometry>
+                    <mesh filename="${calf_mesh_path}" />
+                </geometry>
+                <material name="silver" />
+            </visual>
+            <xacro:if value="${calf_extra_collision_file != ''}">
+                <xacro:include filename="${calf_extra_collision_file}"/>
+                <!-- 约定：使用该 xacro 的文件需定义 macro calf_extra_collision(left_right_sign front_rear_sign) -->
+                <xacro:call 
+                    macro="calf_extra_collision" 
+                    left_right_sign="${left_right_sign}"
+                    front_rear_sign="${front_rear_sign}"/>
+            </xacro:if>
+            <inertial>
+                <origin
+                    rpy="0 0 0"
+                    xyz="${calf_com_x} ${left_right_sign*calf_com_y} ${calf_com_z}" />
+                <mass value="${calf_mass}" />
+                <inertia
+                    ixx="${calf_ixx}" ixy="${left_right_sign*calf_ixy}" ixz="${calf_ixz}"
+                    iyy="${calf_iyy}" iyz="${left_right_sign*calf_iyz}"
+                    izz="${calf_izz}" />
+            </inertial>
+        </link>
+
+        <joint name="${leg_name}_ankle_fixed" type="fixed" dont_collapse="true">
+            <parent link="${leg_name}_calf" />
+            <child link="${leg_name}_foot" />
+            <origin
+                rpy="0 0 0"
+                xyz="0 0 ${-calf_length}" />
+        </joint>
+
+        <link name="${leg_name}_foot">
+            <collision>
+                <origin 
+                    rpy="${PI*0.5} 0 0" 
+                    xyz="0 0 0" />
+                <geometry>
+                    <cylinder radius="${foot_radius}" length="${foot_width}" />
+                </geometry>
+            </collision>
+            <inertial>
+                <origin
+                    rpy="0 0 0"
+                    xyz="0 0 0" />
+                <mass value="${foot_mass}" />
+                <inertia
+                    ixx="${foot_ixx}" ixy="${left_right_sign*foot_ixy}" ixz="${foot_ixz}"
+                    iyy="${foot_iyy}" iyz="${left_right_sign*foot_iyz}"
+                    izz="${foot_izz}" />
+            </inertial>
+        </link>
+
+    </xacro:macro>
+
+</xacro:root>

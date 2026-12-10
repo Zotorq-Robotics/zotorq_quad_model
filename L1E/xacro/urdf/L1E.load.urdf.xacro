@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+
+<robot name="L1E_load" xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <xacro:include filename="../L1E.base_link_load.property.xacro" />
+    <xacro:include filename="L1E.urdf.xacro" />
+</robot>

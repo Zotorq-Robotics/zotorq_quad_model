@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+
+<mujoco model="L1F_load_actuator_sensor" xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <xacro:property name="mjcf_file" value="L1F.load.mjcf" />
+    <xacro:include filename="L1F.actuator_sensor.mjcf.xacro" />
+</mujoco>

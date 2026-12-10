@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<xacro:root xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="calf_extra_collision" params="left_right_sign front_rear_sign">
+    <collision>
+      <origin rpy="0 -0.26 0" xyz="0.006 0 -0.12"/>
+      <geometry>
+        <box size="0.034 ${calf_thickness} 0.2"/>
+      </geometry>
+    </collision>
+    <collision>
+      <origin rpy="0 0.15 0" xyz="0.026 0 -0.246"/>
+      <geometry>
+        <box size="0.033 ${calf_thickness} 0.074"/>
+      </geometry>
+    </collision>
+  </xacro:macro>
+</xacro:root>

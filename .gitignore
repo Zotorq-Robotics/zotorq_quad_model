@@ -1,0 +1,8 @@
+# Python 编译中间文件
+__pycache__/
+*.py[cod]
+*.pyo
+
+# 测试 / 打包缓存
+.pytest_cache/
+*.egg-info/

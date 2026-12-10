@@ -1,0 +1,158 @@
+<mujoco model="L1F_load_stairs">
+  <include file="L1F_load_ground.xml" />
+  <!-- <include file="L1F_common_ground.xml" /> -->
+  <!-- <include file="L1F_common_ground_test.xml" /> -->
+
+  <worldbody>
+    <!-- 楼梯（6阶）0.25*0.15 -->
+    <!-- 平台 1m -->
+    <body name="lower_step1_1" pos="1.25 0 0.075">
+      <geom type="box" size="0.125 1 0.075" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="lower_step1_2" pos="1.5 0 0.15">
+      <geom type="box" size="0.125 1 0.15" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="lower_step1_3" pos="1.75 0 0.225">
+      <geom type="box" size="0.125 1 0.225" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="lower_step1_4" pos="2.0 0 0.3">
+      <geom type="box" size="0.125 1 0.3" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="lower_step1_5" pos="2.25 0 0.375">
+      <geom type="box" size="0.125 1 0.375" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="lower_step1_6" pos="2.5 0 0.45">
+      <geom type="box" size="0.125 1 0.45" rgba="0.6 0.4 0.2 1" />
+    </body>
+
+    <body name="lower_step1_7" pos="3.125 0 0.525">
+      <geom type="box" size="0.5 1 0.525" rgba="0.6 0.4 0.2 1" />
+    </body>
+
+    <body name="lower_step1_8" pos="3.75 0 0.45">
+      <geom type="box" size="0.125 1 0.45" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="lower_step1_9" pos="4 0 0.375">
+      <geom type="box" size="0.125 1 0.375" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="lower_step1_10" pos="4.25 0 0.3">
+      <geom type="box" size="0.125 1 0.3" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="lower_step1_11" pos="4.5 0 0.225">
+      <geom type="box" size="0.125 1 0.225" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="lower_step1_12" pos="4.75 0 0.15">
+      <geom type="box" size="0.125 1 0.15" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="lower_step1_13" pos="5.0 0 0.075">
+      <geom type="box" size="0.125 1 0.075" rgba="0.6 0.4 0.2 1" />
+    </body>
+
+    <!-- 楼梯（6阶）0.25*0.175 -->
+    <!-- 平台 1m -->
+    <body name="lower_step2_1" pos="1.25 -2 0.0875">
+      <geom type="box" size="0.125 1 0.0875" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="lower_step2_2" pos="1.5 -2 0.175">
+      <geom type="box" size="0.125 1 0.175" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="lower_step2_3" pos="1.75 -2 0.2625">
+      <geom type="box" size="0.125 1 0.2625" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="lower_step2_4" pos="2.0 -2 0.35">
+      <geom type="box" size="0.125 1 0.35" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="lower_step2_5" pos="2.25 -2 0.4375">
+      <geom type="box" size="0.125 1 0.4375" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="lower_step2_6" pos="2.5 -2 0.525">
+      <geom type="box" size="0.125 1 0.525" rgba="0.6 0.4 0.2 1" />
+    </body>
+
+    <body name="lower_step2_7" pos="3.125 -2 0.6125">
+      <geom type="box" size="0.5 1 0.6125" rgba="0.6 0.4 0.2 1" />
+    </body>
+
+    <body name="lower_step2_8" pos="3.75 -2 0.525">
+      <geom type="box" size="0.125 1 0.525" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="lower_step2_9" pos="4 -2 0.4375">
+      <geom type="box" size="0.125 1 0.4375" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="lower_step2_10" pos="4.25 -2 0.35">
+      <geom type="box" size="0.125 1 0.35" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="lower_step2_11" pos="4.5 -2 0.2625">
+      <geom type="box" size="0.125 1 0.2625" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="lower_step2_12" pos="4.75 -2 0.175">
+      <geom type="box" size="0.125 1 0.175" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="lower_step2_13" pos="5.0 -2 0.0875">
+      <geom type="box" size="0.125 1 0.0875" rgba="0.6 0.4 0.2 1" />
+    </body>
+
+    <!-- 上楼梯（6阶）0.25*0.2 -->
+    <!-- 平台 1m -->
+    <!-- 下楼梯（6阶） -->
+    <body name="upper_step1" pos="-1.25 0 0.1">
+      <geom type="box" size="0.125 1 0.1" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="upper_step2" pos="-1.5 0 0.2">
+      <geom type="box" size="0.125 1 0.2" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="upper_step3" pos="-1.75 0 0.3">
+      <geom type="box" size="0.125 1 0.3" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="upper_step4" pos="-2.0 0 0.4">
+      <geom type="box" size="0.125 1 0.4" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="upper_step5" pos="-2.25 0 0.5">
+      <geom type="box" size="0.125 1 0.5" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="upper_step6" pos="-2.5 0 0.6">
+      <geom type="box" size="0.125 1 0.6" rgba="0.6 0.4 0.2 1" />
+    </body>
+
+    <body name="upper_step7" pos="-3.125 0 0.7">
+      <geom type="box" size="0.5 1 0.7" rgba="0.6 0.4 0.2 1" />
+    </body>
+
+    <body name="upper_step8" pos="-3.75 0 0.6">
+      <geom type="box" size="0.125 1 0.6" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="upper_step9" pos="-4 0 0.5">
+      <geom type="box" size="0.125 1 0.5" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="upper_step10" pos="-4.25 0 0.4">
+      <geom type="box" size="0.125 1 0.4" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="upper_step11" pos="-4.5 0 0.3">
+      <geom type="box" size="0.125 1 0.3" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="upper_step12" pos="-4.75 0 0.2">
+      <geom type="box" size="0.125 1 0.2" rgba="0.6 0.4 0.2 1" />
+    </body>
+    <body name="upper_step13" pos="-5.0 0 0.1">
+      <geom type="box" size="0.125 1 0.1" rgba="0.6 0.4 0.2 1" /> 
+    </body>
+
+    <body name="platform_1" pos="1.5 2.0 0.15">
+      <geom type="box" size="0.6 0.75 0.15" rgba="0.6 0.4 0.2 1" />
+    </body>
+
+    <!-- <body name="test1" pos="1.25 2.0 0.05">
+      <geom type="box" size="0.05 0.75 0.05" rgba="0.6 0.4 0.2 1" />
+    </body> -->
+
+    <body name="slope_1" pos="-1.5 -2 0.5">
+      <geom type="box" euler="0 0.55 0" size="1.5 1 0.1" rgba="0.6 0.4 0.2 1" friction="1.0 0.01 0.001"/>
+    </body>
+
+    <body name="slope_2" pos="-3 -4 0.2">
+      <geom type="box" euler="0 0.1 0" size="3 1 0.1" rgba="0.6 0.4 0.2 1" friction="1.0 0.01 0.001"/>
+    </body>
+
+  </worldbody>
+
+</mujoco>

@@ -1,0 +1,91 @@
+<?xml version="1.0"?>
+
+<xacro:root xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <xacro:arg name="mjcf_file" default="" />
+    <include file="$(arg mjcf_file)"/>
+
+    <default>
+        <default class="hip_motor">
+        <motor ctrllimited="true" ctrlrange="-${hip_joint_effort_limit} ${hip_joint_effort_limit}"/>
+        </default>
+        <default class="thigh_motor">
+        <motor ctrllimited="true" ctrlrange="-${thigh_joint_effort_limit} ${thigh_joint_effort_limit}"/>
+        </default>
+        <default class="calf_motor">
+        <motor ctrllimited="true" ctrlrange="-${calf_joint_effort_limit} ${calf_joint_effort_limit}"/>
+        </default>
+    </default>
+
+    <actuator>
+        <motor class="hip_motor" joint="FL_hip_joint" name="FL_hip_motor" />
+        <motor class="thigh_motor" joint="FL_thigh_joint" name="FL_thigh_motor" />
+        <motor class="calf_motor" joint="FL_calf_joint" name="FL_calf_motor" />
+        <motor class="hip_motor" joint="FR_hip_joint" name="FR_hip_motor" />
+        <motor class="thigh_motor" joint="FR_thigh_joint" name="FR_thigh_motor" />
+        <motor class="calf_motor" joint="FR_calf_joint" name="FR_calf_motor" />
+        <motor class="hip_motor" joint="RL_hip_joint" name="RL_hip_motor" />
+        <motor class="thigh_motor" joint="RL_thigh_joint" name="RL_thigh_motor" />
+        <motor class="calf_motor" joint="RL_calf_joint" name="RL_calf_motor" />
+        <motor class="hip_motor" joint="RR_hip_joint" name="RR_hip_motor" />
+        <motor class="thigh_motor" joint="RR_thigh_joint" name="RR_thigh_motor" />
+        <motor class="calf_motor" joint="RR_calf_joint" name="RR_calf_motor" />
+    </actuator>
+
+    <sensor>
+        <actuatorpos name="FL_hip_pos" actuator="FL_hip_motor" />
+        <actuatorpos name="FL_thigh_pos" actuator="FL_thigh_motor" />
+        <actuatorpos name="FL_calf_pos" actuator="FL_calf_motor" />
+
+        <actuatorpos name="FR_hip_pos" actuator="FR_hip_motor" />
+        <actuatorpos name="FR_thigh_pos" actuator="FR_thigh_motor" />
+        <actuatorpos name="FR_calf_pos" actuator="FR_calf_motor" />
+
+        <actuatorpos name="RL_hip_pos" actuator="RL_hip_motor" />
+        <actuatorpos name="RL_thigh_pos" actuator="RL_thigh_motor" />
+        <actuatorpos name="RL_calf_pos" actuator="RL_calf_motor" />
+
+        <actuatorpos name="RR_hip_pos" actuator="RR_hip_motor" />
+        <actuatorpos name="RR_thigh_pos" actuator="RR_thigh_motor" />
+        <actuatorpos name="RR_calf_pos" actuator="RR_calf_motor" />
+
+        <actuatorvel name="FL_hip_vel" actuator="FL_hip_motor" />
+        <actuatorvel name="FL_thigh_vel" actuator="FL_thigh_motor" />
+        <actuatorvel name="FL_calf_vel" actuator="FL_calf_motor" />
+
+        <actuatorvel name="FR_hip_vel" actuator="FR_hip_motor" />
+        <actuatorvel name="FR_thigh_vel" actuator="FR_thigh_motor" />
+        <actuatorvel name="FR_calf_vel" actuator="FR_calf_motor" />
+
+        <actuatorvel name="RL_hip_vel" actuator="RL_hip_motor" />
+        <actuatorvel name="RL_thigh_vel" actuator="RL_thigh_motor" />
+        <actuatorvel name="RL_calf_vel" actuator="RL_calf_motor" />
+
+        <actuatorvel name="RR_hip_vel" actuator="RR_hip_motor" />
+        <actuatorvel name="RR_thigh_vel" actuator="RR_thigh_motor" />
+        <actuatorvel name="RR_calf_vel" actuator="RR_calf_motor" />
+
+        <jointactuatorfrc name="FL_hip_torque" joint="FL_hip_joint" noise="0.01" />
+        <jointactuatorfrc name="FL_thigh_torque" joint="FL_thigh_joint" noise="0.01" />
+        <jointactuatorfrc name="FL_calf_torque" joint="FL_calf_joint" noise="0.01" />
+
+        <jointactuatorfrc name="FR_hip_torque" joint="FR_hip_joint" noise="0.01" />
+        <jointactuatorfrc name="FR_thigh_torque" joint="FR_thigh_joint" noise="0.01" />
+        <jointactuatorfrc name="FR_calf_torque" joint="FR_calf_joint" noise="0.01" />
+
+        <jointactuatorfrc name="RL_hip_torque" joint="RL_hip_joint" noise="0.01" />
+        <jointactuatorfrc name="RL_thigh_torque" joint="RL_thigh_joint" noise="0.01" />
+        <jointactuatorfrc name="RL_calf_torque" joint="RL_calf_joint" noise="0.01" />
+
+        <jointactuatorfrc name="RR_hip_torque" joint="RR_hip_joint" noise="0.01" />
+        <jointactuatorfrc name="RR_thigh_torque" joint="RR_thigh_joint" noise="0.01" />
+        <jointactuatorfrc name="RR_calf_torque" joint="RR_calf_joint" noise="0.01" />
+
+        <framequat name="imu_quat" objtype="site" objname="imu" />
+        <gyro name="imu_gyro" site="imu" />
+        <accelerometer name="imu_acc" site="imu" />
+
+        <framepos name="frame_pos" objtype="site" objname="imu" />
+        <framelinvel name="frame_vel" objtype="site" objname="imu" />
+    </sensor>
+
+</xacro:root>

@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+
+<xacro:root xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <xacro:macro name="base_link_extra_collision" >
+        <collision>
+            <origin rpy="0 0 0" xyz="0 0 ${-base_gasket_height*0.5}"/>
+            <geometry>
+                <box size="${(hip_joint_x+motor_radius)*2} ${base_link_width} ${base_link_height+base_gasket_height}"/>
+            </geometry>
+        </collision>
+    </xacro:macro>
+
+</xacro:root>
