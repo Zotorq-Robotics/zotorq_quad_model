@@ -1,0 +1,633 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! Originally created by Stephen Brawner (brawner@gmail.com) 
+     Commit Version: 1.6.0-4-g7f85cfe  Build Version: 1.6.7995.38578
+     For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
+<robot name="m7w">
+    <mujoco>
+        <compiler meshdir="../meshes/" balanceinertia="false" discardvisual="false"/>
+    </mujoco>
+    <link name="base_link">
+        <inertial>
+            <origin xyz="0.004904 0.000537 -0.008279" rpy="0 0 0"/>
+            <mass value="18.743868"/>
+            <inertia ixx="0.100412" ixy="-0.000567" ixz="0.002261" iyy="0.607130" iyz="-0.001136" izz="0.647232"/>
+        </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="../meshes/trunk.STL"/>
+            </geometry>
+            <material name="">
+                <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1"/>
+            </material>
+        </visual>
+        <!-- m20使用3个小碰撞体,m7w使用一个大的碰撞体 -->
+        <collision>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <box size="0.704 0.236 0.150"/>
+            </geometry>
+        </collision>
+        <!-- <collision>
+            <origin xyz="0 0.045 0" rpy="0 1.57079632 0"/>
+            <geometry>
+                <cylinder length="0.75" radius="0.07"/>
+            </geometry>
+        </collision>
+        <collision>
+            <origin xyz="0 -0.045 0" rpy="0 1.57079632 0"/>
+            <geometry>
+                <cylinder length="0.75" radius="0.07"/>
+            </geometry>
+        </collision> -->
+    </link>
+    <link name="fl_hipx">
+        <inertial>
+            <!-- todo:hipx的质心位置要以base为基础? -->
+            <origin xyz="-0.032616 0.017840 0.000000" rpy="0 0 0"/>
+            <mass value="0.224516"/>
+            <inertia ixx="0.000157" ixy="0.000060" ixz="0.000000" iyy="0.000192" iyz="0.000000" izz="0.000196"/>
+        </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="../meshes/fl_hipx.STL"/>
+            </geometry>
+            <material name="">
+                <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1"/>
+            </material>
+        </visual>
+        <!-- 忽略hipx的碰撞体 -->
+        <!-- <collision>
+            <origin xyz="0 0.055 0" rpy="1.57079632 0 0"/>
+            <geometry>
+                <cylinder length="0.14" radius="0.048"/>
+            </geometry>
+        </collision> -->
+    </link>
+    <joint name="fl_hipx_joint" type="revolute">
+        <origin xyz="0.3072 0.070 0" rpy="0 0 0"/>
+        <parent link="base_link"/>
+        <child link="fl_hipx"/>
+        <!-- todo:hipx的joint的旋转方向为x负? -->
+        <axis xyz="1 0 0"/>
+        <limit lower="-0.6981" upper="0.6981" effort="76.4" velocity="22.4"/>
+        <!-- armature = I_rotor × N²; 腿电机转子惯量 342.16 g·cm² (=3.4216e-5 kg·m²), 减速比 39 → 0.052042536 kg·m² -->
+        <dynamics armature="0.052042536" damping="2.3" friction="1.4"/>
+    </joint>
+    <link name="fl_hipy">
+        <inertial>
+            <origin xyz="-0.002122 0.010118 -0.127562" rpy="0 0 0"/>
+            <mass value="2.825788"/>
+            <inertia ixx="0.042785" ixy="0.000053" ixz="-0.000044" iyy="0.041445" iyz="-0.007099" izz="0.004180"/>
+        </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="../meshes/fl_hipy.STL"/>
+            </geometry>
+            <material name="">
+                <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1"/>
+            </material>
+        </visual>
+        <collision>
+            <origin xyz="0.000 0.004 -0.125" rpy="0 0 0"/>
+            <geometry>
+                <box size="0.100 0.054 0.350"/>
+            </geometry>
+        </collision>
+        <collision>
+            <origin xyz="0 0.056 -0.25" rpy="1.57079632 0 0"/>
+            <geometry>
+                <cylinder length="0.052" radius="0.048"/>
+            </geometry>
+        </collision>
+    </link>
+    <joint name="fl_hipy_joint" type="revolute">
+        <origin xyz="0 0.0909 0" rpy="0 0 0"/>
+        <parent link="fl_hipx"/>
+        <child link="fl_hipy"/>
+        <axis xyz="0 1 0"/>
+        <limit lower="-2.286" upper="2.583" effort="76.4" velocity="22.4"/>
+        <dynamics armature="0.052042536" damping="2.3" friction="1.4"/>
+    </joint>
+    <link name="fl_knee">
+        <inertial>
+            <origin xyz="0.002795 0.012521 -0.173186" rpy="0 0 0"/>
+            <mass value="1.138075"/>
+            <inertia ixx="0.013423" ixy="-0.000040" ixz="0.000149" iyy="0.013714" iyz="-0.001331" izz="0.000975"/>
+        </inertial>
+        <visual>
+            <!-- FL knee 使用自身 mesh，无旋转 -->
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="../meshes/fl_knee.STL"/>
+            </geometry>
+            <material name="">
+                <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1"/>
+            </material>
+        </visual>
+        <!-- 小腿碰撞体由一个长方体和一个圆柱体组成 -->
+        <collision>
+            <origin xyz="0.0 0.0 -0.125" rpy="0 0 0"/>
+            <geometry>
+                <box size="0.1 0.026 0.342"/>
+            </geometry>
+        </collision>
+        <collision>
+            <origin xyz="0 0.02 -0.25" rpy="1.57079632 0 0"/>
+            <geometry>
+                <cylinder length="0.0115" radius="0.0445"/>
+            </geometry>
+        </collision>
+    </link>
+    <joint name="fl_knee_joint" type="revolute">
+        <origin xyz="0 0 -0.25" rpy="0 0 0"/>
+        <parent link="fl_hipy"/>
+        <child link="fl_knee"/>
+        <axis xyz="0 1 0"/>
+        <limit lower="-2.809" upper="2.792" effort="76.4" velocity="22.4"/>
+        <dynamics armature="0.052042536" damping="2.3" friction="1.4"/>
+    </joint>
+    <link name="fl_wheel">
+        <inertial>
+            <origin xyz="0.000000 -0.001053 0.000000" rpy="0 0 0"/>
+            <mass value="0.750000"/>
+            <inertia ixx="0.001938" ixy="0.000000" ixz="0.000000" iyy="0.003684" iyz="0.000000" izz="0.001938"/>
+        </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="../meshes/fl_wheel.STL"/>
+            </geometry>
+            <material name="">
+                <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1"/>
+            </material>
+        </visual>
+        <collision>
+            <origin xyz="0 0 0" rpy="1.57079632 0 0"/>
+            <geometry>
+                <cylinder length="0.0465" radius="0.09596"/>
+            </geometry>
+        </collision>
+    </link>
+    <joint name="fl_wheel_joint" type="revolute">
+        <origin xyz="0 0.06295 -0.25" rpy="0 0 0"/>
+        <parent link="fl_knee"/>
+        <child link="fl_wheel"/>
+        <axis xyz="0 1 0"/>
+        <limit effort="21.6" velocity="79.3"      
+        lower="-999999" 
+      upper="999999" />
+        <!-- 轮毂电机转子惯量 342.16 g·cm² (=3.4216e-5 kg·m²), 减速比 6 → armature = 3.4216e-5 × 6² = 0.01231776 kg·m² -->
+        <dynamics armature="0.001231776" damping="0.6" friction="0.15"/>
+    </joint>
+    <link name="fr_hipx">
+        <inertial>
+            <origin xyz="-0.032616 -0.017840 0.000000" rpy="0 0 0"/>
+            <mass value="0.224516"/>
+            <inertia ixx="0.000157" ixy="-0.000060" ixz="0.000000" iyy="0.000192" iyz="0.000000" izz="0.000196"/>
+        </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="../meshes/fr_hipx.STL"/>
+            </geometry>
+            <material name="">
+                <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1"/>
+            </material>
+        </visual>
+        <!-- 忽略hipx的碰撞体 -->
+        <!-- <collision>
+            <origin xyz="0 -0.055 0" rpy="1.57079632 0 0"/>
+            <geometry>
+                <cylinder length="0.14" radius="0.048"/>
+            </geometry>
+        </collision> -->
+    </link>
+    <joint name="fr_hipx_joint" type="revolute">
+        <origin xyz="0.3072 -0.070 0" rpy="0 0 0"/>
+        <parent link="base_link"/>
+        <child link="fr_hipx"/>
+        <axis xyz="1 0 0"/>
+        <limit lower="-0.6981" upper="0.6981" effort="76.4" velocity="22.4"/>
+        <dynamics armature="0.052042536" damping="2.3" friction="1.4"/>
+    </joint>
+    <link name="fr_hipy">
+        <inertial>
+            <origin xyz="-0.002227 -0.010037 -0.127288" rpy="0 0 0"/>
+            <mass value="2.829579"/>
+            <inertia ixx="0.042935" ixy="-0.000032" ixz="-0.000042" iyy="0.041585" iyz="0.007126" izz="0.004198"/>
+        </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="../meshes/fr_hipy.STL"/>
+            </geometry>
+            <material name="">
+                <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1"/>
+            </material>
+        </visual>
+        <collision>
+            <origin xyz="0.00 -0.004 -0.125" rpy="0 0 0"/>
+            <geometry>
+                <box size="0.100 0.054 0.350"/>
+            </geometry>
+        </collision>
+        <collision>
+            <origin xyz="0 -0.056 -0.25" rpy="1.57079632 0 0"/>
+            <geometry>
+                <cylinder length="0.052" radius="0.048"/>
+            </geometry>
+        </collision>
+    </link>
+    <joint name="fr_hipy_joint" type="revolute">
+        <origin xyz="0 -0.0909 0" rpy="0 0 0"/>
+        <parent link="fr_hipx"/>
+        <child link="fr_hipy"/>
+        <axis xyz="0 1 0"/>
+        <limit lower="-2.286" upper="2.583" effort="76.4" velocity="22.4"/>
+        <dynamics armature="0.052042536" damping="2.3" friction="1.4"/>
+    </joint>
+    <link name="fr_knee">
+        <inertial>
+            <origin xyz="0.002731 -0.008789 -0.173251" rpy="0 0 0"/>
+            <mass value="1.138078"/>
+            <inertia ixx="0.013432" ixy="0.000038" ixz="0.000157" iyy="0.013722" iyz="0.001310" izz="0.000973"/>
+        </inertial>
+        <visual>
+            <!-- FR knee 使用自身 mesh，无旋转 -->
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="../meshes/fr_knee.STL"/>
+            </geometry>
+            <material name="">
+                <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1"/>
+            </material>
+        </visual>
+        <!-- 小腿碰撞体由一个长方体和一个圆柱体组成 -->
+        <collision>
+            <origin xyz="0.0 0.0 -0.125" rpy="0 0 0"/>
+            <geometry>
+                <box size="0.1 0.026 0.342"/>
+            </geometry>
+        </collision>
+        <collision>
+            <origin xyz="0 -0.02 -0.25" rpy="1.57079632 0 0"/>
+            <geometry>
+                <cylinder length="0.0115" radius="0.0445"/>
+            </geometry>
+        </collision>
+    </link>
+    <joint name="fr_knee_joint" type="revolute">
+        <origin xyz="0 0 -0.25" rpy="0 0 0"/>
+        <parent link="fr_hipy"/>
+        <child link="fr_knee"/>
+        <axis xyz="0 1 0"/>
+        <limit lower="-2.809" upper="2.792" effort="76.4" velocity="22.4"/>
+        <dynamics armature="0.052042536" damping="2.3" friction="1.4"/>
+    </joint>
+    <link name="fr_wheel">
+        <inertial>
+            <origin xyz="0.000000 -0.001053 0.000000" rpy="0 0 0"/>
+            <mass value="0.750000"/>
+            <inertia ixx="0.001938" ixy="0.0" ixz="0.0" iyy="0.003684" iyz="0.0" izz="0.001938"/>
+        </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="../meshes/fr_wheel.STL"/>
+            </geometry>
+            <material name="">
+                <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1"/>
+            </material>
+        </visual>
+        <collision>
+            <origin xyz="0 0 0" rpy="1.57079632 0 0"/>
+            <geometry>
+                <cylinder length="0.0465" radius="0.09596"/>
+            </geometry>
+        </collision>
+    </link>
+    <joint name="fr_wheel_joint" type="revolute">
+        <origin xyz="0 -0.06298 -0.25" rpy="0 0 0"/>
+        <parent link="fr_knee"/>
+        <child link="fr_wheel"/>
+        <axis xyz="0 1 0"/>
+        <limit effort="21.6" velocity="79.3"      lower="-999999" 
+      upper="999999" />
+        <dynamics armature="0.001231776" damping="0.6" friction="0.15"/>
+    </joint>
+    <!-- ============================================================ -->
+    <!-- HL 腿 (左后) — 由 FR 经 180°Z 旋转推导 (Option A: 局部坐标系与 base 同向) -->
+    <!-- ============================================================ -->
+    <link name="hl_hipx">
+        <inertial>
+            <!-- 质心位置: FR (-0.032616, -0.017840, 0) 经 180°Z → (0.032616, 0.017840, 0) -->
+            <origin xyz="0.032616 0.017840 0.000000" rpy="0 0 0"/>
+            <mass value="0.224516"/>
+            <!-- 惯量张量: Ixx/Iyy/Izz/Ixy 不变, Ixz/Iyz 翻号(此处均为0) -->
+            <inertia ixx="0.000157" ixy="-0.000060" ixz="0.000000" iyy="0.000192" iyz="0.000000" izz="0.000196"/>
+        </inertial>
+        <visual>
+            <!-- 复用 FR 的 mesh, 通过 rpy=π 把网格绕 Z 翻转 180° 以匹配 HL 物理朝向 -->
+            <origin xyz="0 0 0" rpy="0 0 3.14159265"/>
+            <geometry>
+                <mesh filename="../meshes/fr_hipx.STL"/>
+            </geometry>
+            <material name="">
+                <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1"/>
+            </material>
+        </visual>
+        <!-- 忽略hipx的碰撞体 (与 FR 一致) -->
+        <!-- <collision>
+            <origin xyz="0 0.055 0" rpy="1.57079632 0 0"/>
+            <geometry>
+                <cylinder length="0.14" radius="0.048"/>
+            </geometry>
+        </collision> -->
+    </link>
+    <joint name="hl_hipx_joint" type="revolute">
+        <!-- 安装位置: FR (0.3072, -0.070, 0) 经 180°Z → (-0.3072, 0.070, 0) -->
+        <origin xyz="-0.3072 0.070 0" rpy="0 0 0"/>
+        <parent link="base_link"/>
+        <child link="hl_hipx"/>
+        <!-- 关节轴: 全机统一 hipx=(1,0,0) hipy/knee/wheel=(0,1,0) -->
+        <axis xyz="1 0 0"/>
+        <limit lower="-0.6981" upper="0.6981" effort="76.4" velocity="22.4"/>
+        <dynamics armature="0.052042536" damping="2.3" friction="1.4"/>
+    </joint>
+    <link name="hl_hipy">
+        <inertial>
+            <!-- 质心: FR (-0.002227, -0.010037, -0.127288) 经 180°Z → (0.002227, 0.010037, -0.127288) -->
+            <origin xyz="0.002227 0.010037 -0.127288" rpy="0 0 0"/>
+            <mass value="2.829579"/>
+            <!-- 惯量: Ixz/Iyz 翻号 (FR ixz=-0.000042 → 0.000042; FR iyz=0.007126 → -0.007126) -->
+            <inertia ixx="0.042935" ixy="-0.000032" ixz="0.000042" iyy="0.041585" iyz="-0.007126" izz="0.004198"/>
+        </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 0 3.14159265"/>
+            <geometry>
+                <mesh filename="../meshes/fr_hipy.STL"/>
+            </geometry>
+            <material name="">
+                <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1"/>
+            </material>
+        </visual>
+        <!-- 大腿碰撞体: 长方体 + 圆柱体, 原点 x/y 均取负 (180°Z)-->
+        <collision>
+            <!-- FR box (0.00, -0.004, -0.125) 经 180°Z → (0, 0.004, -0.125) -->
+            <origin xyz="0 0.004 -0.125" rpy="0 0 0"/>
+            <geometry>
+                <box size="0.100 0.054 0.350"/>
+            </geometry>
+        </collision>
+        <collision>
+            <!-- FR cyl (0, -0.056, -0.25) 经 180°Z → (0, 0.056, -0.25) -->
+            <origin xyz="0 0.056 -0.25" rpy="1.57079632 0 0"/>
+            <geometry>
+                <cylinder length="0.052" radius="0.048"/>
+            </geometry>
+        </collision>
+    </link>
+    <joint name="hl_hipy_joint" type="revolute">
+        <!-- joint 原点: FR (0, -0.0909, 0) 经 180°Z → (0, 0.0909, 0) -->
+        <origin xyz="0 0.0909 0" rpy="0 0 0"/>
+        <parent link="hl_hipx"/>
+        <child link="hl_hipy"/>
+        <axis xyz="0 1 0"/>
+        <limit lower="-2.583" upper="2.286" effort="76.4" velocity="22.4"/>
+        <dynamics armature="0.052042536" damping="2.3" friction="1.4"/>
+    </joint>
+    <link name="hl_knee">
+        <inertial>
+            <!-- 质心: FR (0.002731, -0.008789, -0.173251) 经 180°Z → (-0.002731, 0.008789, -0.173251) -->
+            <origin xyz="-0.002731 0.008789 -0.173251" rpy="0 0 0"/>
+            <mass value="1.138078"/>
+            <!-- 惯量: Ixz/Iyz 翻号 (FR ixz=0.000157 → -0.000157; FR iyz=0.001310 → -0.001310) -->
+            <inertia ixx="0.013432" ixy="0.000038" ixz="-0.000157" iyy="0.013722" iyz="-0.001310" izz="0.000973"/>
+        </inertial>
+        <visual>
+            <!-- HL knee 由 FR 的 mesh 经绕 Z 轴 180° 旋转得到 (HL = FR 绕机体中心旋转 180°) -->
+            <origin xyz="0 0 0" rpy="0 0 3.14159265"/>
+            <geometry>
+                <mesh filename="../meshes/fr_knee.STL"/>
+            </geometry>
+            <material name="">
+                <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1"/>
+            </material>
+        </visual>
+        <!-- 小腿碰撞体由一个长方体和一个圆柱体组成 -->
+        <collision>
+            <!-- FR box (0.0, 0.0, -0.125) 经 180°Z → (0, -0.0, -0.125) -->
+            <origin xyz="0.0 -0.0 -0.125" rpy="0 0 0"/>
+            <geometry>
+                <box size="0.1 0.026 0.342"/>
+            </geometry>
+        </collision>
+        <collision>
+            <!-- FR cyl (0, -0.02, -0.25) 经 180°Z → (0, 0.02, -0.25) -->
+            <origin xyz="0 0.02 -0.25" rpy="1.57079632 0 0"/>
+            <geometry>
+                <cylinder length="0.0115" radius="0.0445"/>
+            </geometry>
+        </collision>
+    </link>
+    <joint name="hl_knee_joint" type="revolute">
+        <!-- FR (0, 0, -0.25) 经 180°Z → (0, 0, -0.25) -->
+        <origin xyz="0 0 -0.25" rpy="0 0 0"/>
+        <parent link="hl_hipy"/>
+        <child link="hl_knee"/>
+        <axis xyz="0 1 0"/>
+        <limit lower="-2.792" upper="2.809" effort="76.4" velocity="22.4"/>
+        <dynamics armature="0.052042536" damping="2.3" friction="1.4"/>
+    </joint>
+    <link name="hl_wheel">
+        <inertial>
+            <!-- 质心: FR (0, -0.001053, 0) 经 180°Z → (0, 0.001053, 0) -->
+            <origin xyz="0.000000 0.001053 0.000000" rpy="0 0 0"/>
+            <mass value="0.750000"/>
+            <inertia ixx="0.001938" ixy="0.0" ixz="0.0" iyy="0.003684" iyz="0.0" izz="0.001938"/>
+        </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 0 3.14159265"/>
+            <geometry>
+                <mesh filename="../meshes/fr_wheel.STL"/>
+            </geometry>
+            <material name="">
+                <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1"/>
+            </material>
+        </visual>
+        <collision>
+            <origin xyz="0 0 0" rpy="1.57079632 0 0"/>
+            <geometry>
+                <cylinder length="0.0465" radius="0.09596"/>
+            </geometry>
+        </collision>
+    </link>
+    <joint name="hl_wheel_joint" type="revolute">
+        <!-- FR (0, -0.06298, -0.25) 经 180°Z → (0, 0.06298, -0.25) -->
+        <origin xyz="0 0.06298 -0.25" rpy="0 0 0"/>
+        <parent link="hl_knee"/>
+        <child link="hl_wheel"/>
+        <axis xyz="0 1 0"/>
+        <limit effort="21.6" velocity="79.3" lower="-999999" upper="999999"/>
+        <dynamics armature="0.001231776" damping="0.6" friction="0.15"/>
+    </joint>
+    <!-- ============================================================ -->
+    <!-- HR 腿 (右后) — 由 FL 经 180°Z 旋转推导 (Option A: 局部坐标系与 base 同向) -->
+    <!-- ============================================================ -->
+    <link name="hr_hipx">
+        <inertial>
+            <!-- 质心: FL (-0.032616, 0.017840, 0) 经 180°Z → (0.032616, -0.017840, 0) -->
+            <origin xyz="0.032616 -0.017840 0.000000" rpy="0 0 0"/>
+            <mass value="0.224516"/>
+            <!-- 惯量: Ixx/Iyy/Izz/Ixy 不变, Ixz/Iyz 翻号(此处均为0) -->
+            <inertia ixx="0.000157" ixy="0.000060" ixz="0.000000" iyy="0.000192" iyz="0.000000" izz="0.000196"/>
+        </inertial>
+        <visual>
+            <!-- 复用 FL 的 mesh, 通过 rpy=π 把网格绕 Z 翻转 180° 以匹配 HR 物理朝向 -->
+            <origin xyz="0 0 0" rpy="0 0 3.14159265"/>
+            <geometry>
+                <mesh filename="../meshes/fl_hipx.STL"/>
+            </geometry>
+            <material name="">
+                <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1"/>
+            </material>
+        </visual>
+        <!-- 忽略hipx的碰撞体 (与 FL 一致) -->
+        <!-- <collision>
+            <origin xyz="0 -0.055 0" rpy="1.57079632 0 0"/>
+            <geometry>
+                <cylinder length="0.14" radius="0.048"/>
+            </geometry>
+        </collision> -->
+    </link>
+    <joint name="hr_hipx_joint" type="revolute">
+        <!-- 安装位置: FL (0.3072, 0.070, 0) 经 180°Z → (-0.3072, -0.070, 0) -->
+        <origin xyz="-0.3072 -0.070 0" rpy="0 0 0"/>
+        <parent link="base_link"/>
+        <child link="hr_hipx"/>
+        <!-- 关节轴: 全机统一 hipx=(1,0,0) hipy/knee/wheel=(0,1,0) -->
+        <axis xyz="1 0 0"/>
+        <limit lower="-0.6981" upper="0.6981" effort="76.4" velocity="22.4"/>
+        <dynamics armature="0.052042536" damping="2.3" friction="1.4"/>
+    </joint>
+    <link name="hr_hipy">
+        <inertial>
+            <!-- 质心: FL (-0.002122, 0.010118, -0.127562) 经 180°Z → (0.002122, -0.010118, -0.127562) -->
+            <origin xyz="0.002122 -0.010118 -0.127562" rpy="0 0 0"/>
+            <mass value="2.825788"/>
+            <!-- 惯量: Ixz/Iyz 翻号 (FL ixz=-0.000044 → 0.000044; FL iyz=-0.007099 → 0.007099) -->
+            <inertia ixx="0.042785" ixy="0.000053" ixz="0.000044" iyy="0.041445" iyz="0.007099" izz="0.004180"/>
+        </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 0 3.14159265"/>
+            <geometry>
+                <mesh filename="../meshes/fl_hipy.STL"/>
+            </geometry>
+            <material name="">
+                <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1"/>
+            </material>
+        </visual>
+        <!-- 大腿碰撞体: 长方体 + 圆柱体, 原点 x/y 均取负 (180°Z) -->
+        <collision>
+            <!-- FL box (0.000, 0.004, -0.125) 经 180°Z → (0, -0.004, -0.125) -->
+            <origin xyz="0 -0.004 -0.125" rpy="0 0 0"/>
+            <geometry>
+                <box size="0.100 0.054 0.350"/>
+            </geometry>
+        </collision>
+        <collision>
+            <!-- FL cyl (0, 0.056, -0.25) 经 180°Z → (0, -0.056, -0.25) -->
+            <origin xyz="0 -0.056 -0.25" rpy="1.57079632 0 0"/>
+            <geometry>
+                <cylinder length="0.052" radius="0.048"/>
+            </geometry>
+        </collision>
+    </link>
+    <joint name="hr_hipy_joint" type="revolute">
+        <!-- joint 原点: FL (0, 0.0909, 0) 经 180°Z → (0, -0.0909, 0) -->
+        <origin xyz="0 -0.0909 0" rpy="0 0 0"/>
+        <parent link="hr_hipx"/>
+        <child link="hr_hipy"/>
+        <axis xyz="0 1 0"/>
+        <limit lower="-2.583" upper="2.286" effort="76.4" velocity="22.4"/>
+        <dynamics armature="0.052042536" damping="2.3" friction="1.4"/>
+    </joint>
+    <link name="hr_knee">
+        <inertial>
+            <!-- 质心: FL (0.002795, 0.012521, -0.173186) 经 180°Z → (-0.002795, -0.012521, -0.173186) -->
+            <origin xyz="-0.002795 -0.012521 -0.173186" rpy="0 0 0"/>
+            <mass value="1.138075"/>
+            <!-- 惯量: Ixz/Iyz 翻号 (FL ixz=0.000149 → -0.000149; FL iyz=-0.001331 → 0.001331) -->
+            <inertia ixx="0.013423" ixy="-0.000040" ixz="-0.000149" iyy="0.013714" iyz="0.001331" izz="0.000975"/>
+        </inertial>
+        <visual>
+            <!-- HR knee 由 FL 的 mesh 经绕 Z 轴 180° 旋转得到 (HR = FL 绕机体中心旋转 180°) -->
+            <origin xyz="0 0 0" rpy="0 0 3.14159265"/>
+            <geometry>
+                <mesh filename="../meshes/fl_knee.STL"/>
+            </geometry>
+            <material name="">
+                <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1"/>
+            </material>
+        </visual>
+        <!-- 小腿碰撞体由一个长方体和一个圆柱体组成 -->
+        <collision>
+            <!-- FL box (0.0, 0.0, -0.125) 经 180°Z → (0, 0, -0.125) -->
+            <origin xyz="0.0 0.0 -0.125" rpy="0 0 0"/>
+            <geometry>
+                <box size="0.1 0.026 0.342"/>
+            </geometry>
+        </collision>
+        <collision>
+            <!-- FL cyl (0, 0.02, -0.25) 经 180°Z → (0, -0.02, -0.25) -->
+            <origin xyz="0 -0.02 -0.25" rpy="1.57079632 0 0"/>
+            <geometry>
+                <cylinder length="0.0115" radius="0.0445"/>
+            </geometry>
+        </collision>
+    </link>
+    <joint name="hr_knee_joint" type="revolute">
+        <!-- FL (0, 0, -0.25) 经 180°Z → (0, 0, -0.25) -->
+        <origin xyz="0 0 -0.25" rpy="0 0 0"/>
+        <parent link="hr_hipy"/>
+        <child link="hr_knee"/>
+        <axis xyz="0 1 0"/>
+        <limit lower="-2.792" upper="2.809" effort="76.4" velocity="22.4"/>
+        <dynamics armature="0.052042536" damping="2.3" friction="1.4"/>
+    </joint>
+    <link name="hr_wheel">
+        <inertial>
+            <!-- 质心: FL (0, -0.001053, 0) 经 180°Z → (0, 0.001053, 0) -->
+            <origin xyz="0.000000 0.001053 0.000000" rpy="0 0 0"/>
+            <mass value="0.750000"/>
+            <inertia ixx="0.001938" ixy="0.0" ixz="0.0" iyy="0.003684" iyz="0.0" izz="0.001938"/>
+        </inertial>
+        <visual>
+            <origin xyz="0 0 0" rpy="0 0 3.14159265"/>
+            <geometry>
+                <mesh filename="../meshes/fl_wheel.STL"/>
+            </geometry>
+            <material name="">
+                <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1"/>
+            </material>
+        </visual>
+        <collision>
+            <origin xyz="0 0 0" rpy="1.57079632 0 0"/>
+            <geometry>
+                <cylinder length="0.0465" radius="0.09596"/>
+            </geometry>
+        </collision>
+    </link>
+    <joint name="hr_wheel_joint" type="revolute">
+        <!-- FL (0, 0.06295, -0.25) 经 180°Z → (0, -0.06295, -0.25) -->
+        <origin xyz="0 -0.06295 -0.25" rpy="0 0 0"/>
+        <parent link="hr_knee"/>
+        <child link="hr_wheel"/>
+        <axis xyz="0 1 0"/>
+        <limit effort="21.6" velocity="79.3" lower="-999999" upper="999999"/>
+        <dynamics armature="0.001231776" damping="0.6" friction="0.15"/>
+    </joint>
+</robot>

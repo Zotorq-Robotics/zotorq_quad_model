@@ -1,0 +1,385 @@
+<mujoco model="m7w">
+    <!--
+        M7W 机器人 MJCF 模型 — 由 deep_robotics_model/m7w/urdf/m7w.urdf 翻译而来.
+
+        翻译规则:
+          1. URDF box size (全长)        → MJCF size (半长), 即 size = urdf_size / 2
+          2. URDF cylinder length (全长) → MJCF size 的第 2 项 (半长)
+          3. URDF inertia ixx/iyy/izz/ixy/ixz/iyz → MJCF fullinertia="ixx iyy izz ixy ixz iyz"
+          4. URDF rpy="0 0 π" (绕 Z 翻 180°) → MJCF quat="0 0 0 1"
+          5. URDF rpy="1.57079632 0 0" (绕 X 翻 90°) → MJCF quat="0.707107 0.707107 0 0"
+          6. mesh 文件 (2026-07-28 URDF 改版后): FL/FR 各 hipx/hipy/knee/wheel 是原始 STL;
+             HL 复用 FR 系列 STL + quat="0 0 0 1" (绕 Z 翻 180°), HR 复用 FL 系列 STL + 同样 quat.
+             对应 URDF 的 "HL 由 FR 经 180°Z 推导 / HR 由 FL 经 180°Z 推导" (Option A).
+
+        与 m7w.urdf 的差异:
+          - hipx 在 URDF 中无碰撞体 (注释掉了); MJCF 同样不写 hipx 碰撞体
+          - base_link 在 URDF 中只用一个 box (注释掉了 m20 的两个 cylinder); MJCF 同步
+    -->
+
+    <default>
+        <default class="robot">
+            <default class="motor">
+                <joint/>
+                <motor/>
+            </default>
+            <!--
+                腿部电机 (hipx/hipy/knee, ×12) 一阶动力学默认参数:
+                  · armature = I_rotor × N² = 3.4216e-5 kg·m² × 39² = 0.052042536 kg·m²
+                    (I_rotor = 342.16 g·cm², 减速比 39)
+                    armature 物理意义: 电机转子反射到关节侧的等效转动惯量, 加到关节对角线
+                                       上, 显著抑制高频抖动并减小 sim2real gap
+                  · damping       = 0 N·m·s/rad
+                    ★ D3-β 对齐 (2026-05-11): 原 URDF 的 passive damping=2.3 在此置零, 与
+                    Isaac Lab `DEEPROBOTICS_M7W_CFG` 的 UrdfFileCfg(joint_drive=None) 行为
+                    对称 (Isaac 也禁用 URDF dynamics → USD joint drive 写入). 全部阻尼由
+                    sim2sim_m7w.py 端的 Python PD (leg_kd=2.3) 一次性贡献, 避免双计.
+                    详见 document/m7w_sim2sim_isaac_to_mujoco_gap.md §3.2 与 §9.1.
+                  · frictionloss  = 1.4 N·m       (干摩擦力矩, 实测启动力矩; MJCF 中对应 URDF 的 friction)
+            -->
+            <default class="leg_motor">
+                <joint armature="0.052042536" damping="0" frictionloss="1.4"/>
+            </default>
+            <!--
+                轮毂电机 (wheel, ×4) 一阶动力学默认参数:
+                  · armature = I_rotor × N² = 3.4216e-5 kg·m² × 6²  = 0.001231776 kg·m²
+                    (I_rotor 与腿部相同 342.16 g·cm², 但减速比 6)
+                  · damping = 0 (同上 D3-β 对齐, 由 sim2sim_m7w.py 的 wheel_kd=0.6 一次性贡献)
+                  · frictionloss = 0
+                    ⚠ 与 URDF 不一致: URDF 轮关节 friction="0.15" (真机实测中值), Isaac Lab 侧
+                    经 _parse_urdf_joint_dynamics 读到 0.15 并传给 DelayedPDActuatorCfg, 而此处为 0.
+                    腿关节则两侧一致 (均 1.4). 这是 67f490c "补腿关节 friction" 时漏掉轮关节留下的
+                    历史缺口, 属残留 sim2real/sim2sim gap —— 改为 0.15 会改变部署评测的滚阻基线,
+                    故此处不擅自改动, 待专门评估后统一.
+            -->
+            <default class="wheel_motor">
+                <joint armature="0.001231776" damping="0" frictionloss="0"/>
+            </default>
+            <default class="visual">
+                <geom material="default_material" contype="0" conaffinity="0" group="2"/>
+            </default>
+            <!--
+                ★ 自碰撞保护 (Gap #12 缓解, 2026-05-11):
+                  collision 类几何 contype=2, conaffinity=1 →
+                    · robot 内两 collision 几何对 (均 2/1): (2&1) | (2&1) = 0 → 不互撞 ✓
+                    · robot vs 外部 (默认 contype=1, conaffinity=1): (2&1) | (1&1) = 1 → 互撞 ✓
+                  对齐 Isaac Lab `articulation_props.enabled_self_collisions=False` 行为,
+                  避免极端姿态下非父子 link (例如 fl_knee 与 hl_knee) 在 MuJoCo 误碰撞.
+                  详见 document/m7w_sim2sim_isaac_to_mujoco_gap.md §2.3 与 §9.2.
+                注: 下方 <contact><exclude> 中 parent-child 的显式排除冗余但保留, 作 self-doc.
+            -->
+            <default class="collision">
+                <geom material="collision_material" condim="3" contype="2" conaffinity="1" solref="0.005 1"
+                      friction="1 0.01 0.001" density="0" group="1"/>
+            </default>
+        </default>
+    </default>
+
+    <!--
+        ★ balanceinertia="false" (2026-05-11):
+          MuJoCo 默认会在 inertia 矩阵不正定时静默"修正"它 → 与 URDF/USD 不一致.
+          设为 false 让 MuJoCo 在不正定时直接报错, 暴露 inertia 翻译 bug.
+          详见 document/m7w_sim2sim_isaac_to_mujoco_gap.md §2.2 与 §9.3.
+    -->
+    <compiler angle="radian" meshdir="../meshes/" balanceinertia="false"/>
+    <compiler autolimits="true"/>
+
+    <asset>
+        <material name="default_material" rgba="0.7 0.7 0.7 1"/>
+        <material name="collision_material" rgba="0.0 0.4 0.8 0.2"/>
+
+        <!-- m7w 共 9 个 STL: trunk + FL/FR 各 hipx/hipy/knee/wheel (8).
+             HL 复用 FR 系列, HR 复用 FL 系列 (通过 visual quat 旋转 180°Z). -->
+        <mesh name="trunk" file="trunk.STL"/>
+        <mesh name="fl_hipx" file="fl_hipx.STL"/>
+        <mesh name="fl_hipy" file="fl_hipy.STL"/>
+        <mesh name="fl_knee" file="fl_knee.STL"/>
+        <mesh name="fl_wheel" file="fl_wheel.STL"/>
+        <mesh name="fr_hipx" file="fr_hipx.STL"/>
+        <mesh name="fr_hipy" file="fr_hipy.STL"/>
+        <mesh name="fr_knee" file="fr_knee.STL"/>
+        <mesh name="fr_wheel" file="fr_wheel.STL"/>
+
+        <texture name="texplane" type="2d" builtin="checker" rgb1=".2 .3 .4" rgb2=".1 0.15 0.2"
+                 width="512" height="512"/>
+        <material name='MatPlane' reflectance='0.3' texture="texplane" texrepeat="1 1" texuniform="true"/>
+    </asset>
+
+    <worldbody>
+        <body name="base_link" pos="0 0 1." quat="1 0 0 0" childclass="robot">
+            <freejoint name="floating_base"/>
+            <inertial pos="0.004904 0.000537 -0.008279"
+                      mass="18.743868"
+                      fullinertia="0.100412 0.607130 0.647232 -0.000567 0.002261 -0.001136"/>
+
+            <site name="imu_site" pos="0 0 0.05" size="0.005" rgba="1 0 0 1"/>
+            <site name="base_site" pos="0 0 0" quat="1 0 0 0"/>
+
+            <!-- visual: 使用 trunk mesh 高保真可视化 -->
+            <geom type="mesh" mesh="trunk" class="visual"/>
+            <!-- collision: box 0.704 × 0.236 × 0.150 m → MJCF half-sizes -->
+            <geom size="0.352 0.118 0.075" type="box" class="collision"/>
+
+            <!-- ============================================================ -->
+            <!-- FL 腿 -->
+            <!-- ============================================================ -->
+            <body name="fl_hipx" pos="0.3072 0.070 0">
+                <inertial pos="-0.032616 0.017840 0"
+                          mass="0.224516"
+                          fullinertia="0.000157 0.000192 0.000196 0.000060 0 0"/>
+                <joint name="fl_hipx_joint" class="leg_motor" pos="0 0 0" axis="1 0 0" range="-0.6981 0.6981"
+                       actuatorfrcrange="-76.4 76.4"/>
+                <geom type="mesh" mesh="fl_hipx" class="visual"/>
+                <!-- hipx 在 URDF 中无碰撞体 -->
+
+                <body name="fl_hipy" pos="0 0.0909 0">
+                    <inertial pos="-0.002122 0.010118 -0.127562"
+                              mass="2.825788"
+                              fullinertia="0.042785 0.041445 0.004180 0.000053 -0.000044 -0.007099"/>
+                    <joint name="fl_hipy_joint" class="leg_motor" pos="0 0 0" axis="0 1 0" range="-2.286 2.583"
+                           actuatorfrcrange="-76.4 76.4"/>
+                    <geom type="mesh" mesh="fl_hipy" class="visual"/>
+                    <!-- box 0.100 × 0.054 × 0.350 → 半长 -->
+                    <geom size="0.050 0.027 0.175" pos="0 0.004 -0.125" type="box" class="collision"/>
+                    <!-- cyl L=0.052 r=0.048 → size="r L/2", quat 绕 X 翻 90° -->
+                    <geom size="0.048 0.026" pos="0 0.056 -0.25" quat="0.707107 0.707107 0 0"
+                          type="cylinder" class="collision"/>
+
+                    <body name="fl_knee" pos="0 0 -0.25">
+                        <inertial pos="0.002795 0.012521 -0.173186"
+                                  mass="1.138075"
+                                  fullinertia="0.013423 0.013714 0.000975 -0.000040 0.000149 -0.001331"/>
+                        <joint name="fl_knee_joint" class="leg_motor" pos="0 0 0" axis="0 1 0" range="-2.809 2.792"
+                               actuatorfrcrange="-76.4 76.4"/>
+                        <!-- FL knee 使用自身 mesh, 无旋转 -->
+                        <geom type="mesh" mesh="fl_knee" class="visual"/>
+                        <!-- box 0.1 × 0.026 × 0.342 → 半长 -->
+                        <geom size="0.050 0.013 0.171" pos="0 0 -0.125" type="box" class="collision"/>
+                        <!-- cyl L=0.0115 r=0.0445 -->
+                        <geom size="0.0445 0.00575" pos="0 0.02 -0.25" quat="0.707107 0.707107 0 0"
+                              type="cylinder" class="collision"/>
+
+                        <body name="fl_wheel" pos="0 0.06295 -0.25">
+                            <inertial pos="0 -0.001053 0"
+                                      mass="0.750"
+                                      fullinertia="0.001938 0.003684 0.001938 0 0 0"/>
+                            <joint name="fl_wheel_joint" class="wheel_motor" pos="0 0 0" axis="0 1 0" actuatorfrcrange="-21.6 21.6"/>
+                            <geom type="mesh" mesh="fl_wheel" class="visual"/>
+                            <!-- 轮: r=0.09596 L=0.0465 -->
+                            <geom size="0.09596 0.02325" quat="0.707107 0.707107 0 0"
+                                  type="cylinder" class="collision"/>
+                        </body>
+
+                    </body>
+
+                </body>
+
+            </body>
+
+
+            <!-- ============================================================ -->
+            <!-- FR 腿 -->
+            <!-- ============================================================ -->
+            <body name="fr_hipx" pos="0.3072 -0.070 0">
+                <inertial pos="-0.032616 -0.017840 0"
+                          mass="0.224516"
+                          fullinertia="0.000157 0.000192 0.000196 -0.000060 0 0"/>
+                <joint name="fr_hipx_joint" class="leg_motor" pos="0 0 0" axis="1 0 0" range="-0.6981 0.6981"
+                       actuatorfrcrange="-76.4 76.4"/>
+                <geom type="mesh" mesh="fr_hipx" class="visual"/>
+
+                <body name="fr_hipy" pos="0 -0.0909 0">
+                    <inertial pos="-0.002227 -0.010037 -0.127288"
+                              mass="2.829579"
+                              fullinertia="0.042935 0.041585 0.004198 -0.000032 -0.000042 0.007126"/>
+                    <joint name="fr_hipy_joint" class="leg_motor" pos="0 0 0" axis="0 1 0" range="-2.286 2.583"
+                           actuatorfrcrange="-76.4 76.4"/>
+                    <geom type="mesh" mesh="fr_hipy" class="visual"/>
+                    <geom size="0.050 0.027 0.175" pos="0 -0.004 -0.125" type="box" class="collision"/>
+                    <geom size="0.048 0.026" pos="0 -0.056 -0.25" quat="0.707107 0.707107 0 0"
+                          type="cylinder" class="collision"/>
+
+                    <body name="fr_knee" pos="0 0 -0.25">
+                        <inertial pos="0.002731 -0.008789 -0.173251"
+                                  mass="1.138078"
+                                  fullinertia="0.013432 0.013722 0.000973 0.000038 0.000157 0.001310"/>
+                        <joint name="fr_knee_joint" class="leg_motor" pos="0 0 0" axis="0 1 0" range="-2.809 2.792"
+                               actuatorfrcrange="-76.4 76.4"/>
+                        <!-- FR knee 使用自身 mesh, 无旋转 -->
+                        <geom type="mesh" mesh="fr_knee" class="visual"/>
+                        <geom size="0.050 0.013 0.171" pos="0 0 -0.125" type="box" class="collision"/>
+                        <geom size="0.0445 0.00575" pos="0 -0.02 -0.25" quat="0.707107 0.707107 0 0"
+                              type="cylinder" class="collision"/>
+
+                        <body name="fr_wheel" pos="0 -0.06298 -0.25">
+                            <inertial pos="0 -0.001053 0"
+                                      mass="0.750"
+                                      fullinertia="0.001938 0.003684 0.001938 0 0 0"/>
+                            <joint name="fr_wheel_joint" class="wheel_motor" pos="0 0 0" axis="0 1 0" actuatorfrcrange="-21.6 21.6"/>
+                            <geom type="mesh" mesh="fr_wheel" class="visual"/>
+                            <geom size="0.09596 0.02325" quat="0.707107 0.707107 0 0"
+                                  type="cylinder" class="collision"/>
+                        </body>
+
+                    </body>
+
+                </body>
+
+            </body>
+
+
+            <!-- ============================================================ -->
+            <!-- HL 腿 (左后) — 由 FR 经 180°Z 推导; mesh 全部复用 FR 系列 + quat="0 0 0 1" -->
+            <!-- ============================================================ -->
+            <body name="hl_hipx" pos="-0.3072 0.070 0">
+                <inertial pos="0.032616 0.017840 0"
+                          mass="0.224516"
+                          fullinertia="0.000157 0.000192 0.000196 -0.000060 0 0"/>
+                <joint name="hl_hipx_joint" class="leg_motor" pos="0 0 0" axis="1 0 0" range="-0.6981 0.6981"
+                       actuatorfrcrange="-76.4 76.4"/>
+                <geom type="mesh" mesh="fr_hipx" quat="0 0 0 1" class="visual"/>
+
+                <body name="hl_hipy" pos="0 0.0909 0">
+                    <inertial pos="0.002227 0.010037 -0.127288"
+                              mass="2.829579"
+                              fullinertia="0.042935 0.041585 0.004198 -0.000032 0.000042 -0.007126"/>
+                    <joint name="hl_hipy_joint" class="leg_motor" pos="0 0 0" axis="0 1 0" range="-2.583 2.286"
+                           actuatorfrcrange="-76.4 76.4"/>
+                    <geom type="mesh" mesh="fr_hipy" quat="0 0 0 1" class="visual"/>
+                    <geom size="0.050 0.027 0.175" pos="0 0.004 -0.125" type="box" class="collision"/>
+                    <geom size="0.048 0.026" pos="0 0.056 -0.25" quat="0.707107 0.707107 0 0"
+                          type="cylinder" class="collision"/>
+
+                    <body name="hl_knee" pos="0 0 -0.25">
+                        <inertial pos="-0.002731 0.008789 -0.173251"
+                                  mass="1.138078"
+                                  fullinertia="0.013432 0.013722 0.000973 0.000038 -0.000157 -0.001310"/>
+                        <joint name="hl_knee_joint" class="leg_motor" pos="0 0 0" axis="0 1 0" range="-2.792 2.809"
+                               actuatorfrcrange="-76.4 76.4"/>
+                        <!-- HL knee 由 FR mesh 经 quat="0 0 0 1" (Z轴180°) 得到 -->
+                        <geom type="mesh" mesh="fr_knee" quat="0 0 0 1" class="visual"/>
+                        <geom size="0.050 0.013 0.171" pos="0 0 -0.125" type="box" class="collision"/>
+                        <geom size="0.0445 0.00575" pos="0 0.02 -0.25" quat="0.707107 0.707107 0 0"
+                              type="cylinder" class="collision"/>
+
+                        <body name="hl_wheel" pos="0 0.06298 -0.25">
+                            <inertial pos="0 0.001053 0"
+                                      mass="0.750"
+                                      fullinertia="0.001938 0.003684 0.001938 0 0 0"/>
+                            <joint name="hl_wheel_joint" class="wheel_motor" pos="0 0 0" axis="0 1 0" actuatorfrcrange="-21.6 21.6"/>
+                            <geom type="mesh" mesh="fr_wheel" quat="0 0 0 1" class="visual"/>
+                            <geom size="0.09596 0.02325" quat="0.707107 0.707107 0 0"
+                                  type="cylinder" class="collision"/>
+                        </body>
+
+                    </body>
+
+                </body>
+
+            </body>
+
+
+            <!-- ============================================================ -->
+            <!-- HR 腿 (右后) — 由 FL 经 180°Z 推导; mesh 全部复用 FL 系列 + quat="0 0 0 1" -->
+            <!-- ============================================================ -->
+            <body name="hr_hipx" pos="-0.3072 -0.070 0">
+                <inertial pos="0.032616 -0.017840 0"
+                          mass="0.224516"
+                          fullinertia="0.000157 0.000192 0.000196 0.000060 0 0"/>
+                <joint name="hr_hipx_joint" class="leg_motor" pos="0 0 0" axis="1 0 0" range="-0.6981 0.6981"
+                       actuatorfrcrange="-76.4 76.4"/>
+                <geom type="mesh" mesh="fl_hipx" quat="0 0 0 1" class="visual"/>
+
+                <body name="hr_hipy" pos="0 -0.0909 0">
+                    <inertial pos="0.002122 -0.010118 -0.127562"
+                              mass="2.825788"
+                              fullinertia="0.042785 0.041445 0.004180 0.000053 0.000044 0.007099"/>
+                    <joint name="hr_hipy_joint" class="leg_motor" pos="0 0 0" axis="0 1 0" range="-2.583 2.286"
+                           actuatorfrcrange="-76.4 76.4"/>
+                    <geom type="mesh" mesh="fl_hipy" quat="0 0 0 1" class="visual"/>
+                    <geom size="0.050 0.027 0.175" pos="0 -0.004 -0.125" type="box" class="collision"/>
+                    <geom size="0.048 0.026" pos="0 -0.056 -0.25" quat="0.707107 0.707107 0 0"
+                          type="cylinder" class="collision"/>
+
+                    <body name="hr_knee" pos="0 0 -0.25">
+                        <inertial pos="-0.002795 -0.012521 -0.173186"
+                                  mass="1.138075"
+                                  fullinertia="0.013423 0.013714 0.000975 -0.000040 -0.000149 0.001331"/>
+                        <joint name="hr_knee_joint" class="leg_motor" pos="0 0 0" axis="0 1 0" range="-2.792 2.809"
+                               actuatorfrcrange="-76.4 76.4"/>
+                        <!-- HR knee 由 FL mesh 经 quat="0 0 0 1" (Z轴180°) 得到 -->
+                        <geom type="mesh" mesh="fl_knee" quat="0 0 0 1" class="visual"/>
+                        <geom size="0.050 0.013 0.171" pos="0 0 -0.125" type="box" class="collision"/>
+                        <geom size="0.0445 0.00575" pos="0 -0.02 -0.25" quat="0.707107 0.707107 0 0"
+                              type="cylinder" class="collision"/>
+
+                        <body name="hr_wheel" pos="0 -0.06295 -0.25">
+                            <inertial pos="0 0.001053 0"
+                                      mass="0.750"
+                                      fullinertia="0.001938 0.003684 0.001938 0 0 0"/>
+                            <joint name="hr_wheel_joint" class="wheel_motor" pos="0 0 0" axis="0 1 0" actuatorfrcrange="-21.6 21.6"/>
+                            <geom type="mesh" mesh="fl_wheel" quat="0 0 0 1" class="visual"/>
+                            <geom size="0.09596 0.02325" quat="0.707107 0.707107 0 0"
+                                  type="cylinder" class="collision"/>
+                        </body>
+
+                    </body>
+
+                </body>
+
+            </body>
+
+        </body>
+    </worldbody>
+
+    <actuator>
+        <!-- 4 腿 × 4 关节, 共 16; ctrlrange 与 URDF effort 对应 -->
+        <motor name="fl_hipx_joint" joint="fl_hipx_joint" ctrllimited="true" ctrlrange="-76.400 76.400" gear="1"/>
+        <motor name="fl_hipy_joint" joint="fl_hipy_joint" ctrllimited="true" ctrlrange="-76.400 76.400" gear="1"/>
+        <motor name="fl_knee_joint" joint="fl_knee_joint" ctrllimited="true" ctrlrange="-76.400 76.400" gear="1"/>
+        <motor name="fl_wheel_joint" joint="fl_wheel_joint" ctrllimited="true" ctrlrange="-21.600 21.600" gear="1"/>
+        <motor name="fr_hipx_joint" joint="fr_hipx_joint" ctrllimited="true" ctrlrange="-76.400 76.400" gear="1"/>
+        <motor name="fr_hipy_joint" joint="fr_hipy_joint" ctrllimited="true" ctrlrange="-76.400 76.400" gear="1"/>
+        <motor name="fr_knee_joint" joint="fr_knee_joint" ctrllimited="true" ctrlrange="-76.400 76.400" gear="1"/>
+        <motor name="fr_wheel_joint" joint="fr_wheel_joint" ctrllimited="true" ctrlrange="-21.600 21.600" gear="1"/>
+        <motor name="hl_hipx_joint" joint="hl_hipx_joint" ctrllimited="true" ctrlrange="-76.4 76.4" gear="1"/>
+        <motor name="hl_hipy_joint" joint="hl_hipy_joint" ctrllimited="true" ctrlrange="-76.4 76.4" gear="1"/>
+        <motor name="hl_knee_joint" joint="hl_knee_joint" ctrllimited="true" ctrlrange="-76.4 76.4" gear="1"/>
+        <motor name="hl_wheel_joint" joint="hl_wheel_joint" ctrllimited="true" ctrlrange="-21.6 21.6" gear="1"/>
+        <motor name="hr_hipx_joint" joint="hr_hipx_joint" ctrllimited="true" ctrlrange="-76.4 76.4" gear="1"/>
+        <motor name="hr_hipy_joint" joint="hr_hipy_joint" ctrllimited="true" ctrlrange="-76.4 76.4" gear="1"/>
+        <motor name="hr_knee_joint" joint="hr_knee_joint" ctrllimited="true" ctrlrange="-76.4 76.4" gear="1"/>
+        <motor name="hr_wheel_joint" joint="hr_wheel_joint" ctrllimited="true" ctrlrange="-21.6 21.6" gear="1"/>
+    </actuator>
+
+    <contact>
+        <!-- 排除直接相邻 link 之间的碰撞 (parent-child) -->
+        <exclude body1="base_link" body2="fl_hipx"/>
+        <exclude body1="fl_hipx" body2="fl_hipy"/>
+        <exclude body1="fl_hipy" body2="fl_knee"/>
+        <exclude body1="fl_knee" body2="fl_wheel"/>
+
+        <exclude body1="base_link" body2="fr_hipx"/>
+        <exclude body1="fr_hipx" body2="fr_hipy"/>
+        <exclude body1="fr_hipy" body2="fr_knee"/>
+        <exclude body1="fr_knee" body2="fr_wheel"/>
+
+        <exclude body1="base_link" body2="hl_hipx"/>
+        <exclude body1="hl_hipx" body2="hl_hipy"/>
+        <exclude body1="hl_hipy" body2="hl_knee"/>
+        <exclude body1="hl_knee" body2="hl_wheel"/>
+
+        <exclude body1="base_link" body2="hr_hipx"/>
+        <exclude body1="hr_hipx" body2="hr_hipy"/>
+        <exclude body1="hr_hipy" body2="hr_knee"/>
+        <exclude body1="hr_knee" body2="hr_wheel"/>
+    </contact>
+
+    <sensor>
+        <framequat name="base_quat" objtype="site" objname="base_site"/>
+        <accelerometer site="imu_site"/>
+        <gyro site="imu_site"/>
+    </sensor>
+
+
+</mujoco>

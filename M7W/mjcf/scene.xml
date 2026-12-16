@@ -1,0 +1,71 @@
+<!--
+  M7W Sim2Sim 部署场景文件 (基础版: 平面 + 一组 20cm 上下台阶 + 几个箱体).
+
+  说明:
+    1. 与 m7w 训练环境 (Isaac Gym 程序化 trimesh 地形) 不同, 此处用 MuJoCo 原生几何体手动搭建.
+    2. deploy_mujoco_m7w.py 不做地形高度测量; actor 仅依赖本体感知 + DreamWaQ 隐变量推断地形.
+    3. 与 deploy/deploy_mujoco/M20/mjcf/scene.xml 结构一致, 仅 include 的机器人 XML 改为 M7W.xml.
+    4. 默认提供一组 20cm 台阶供测试; 需要更复杂地形可参照 M20/mjcf/scene_terrain_test.xml 自建.
+-->
+<mujoco model="m7w scene">
+    <include file="M7W.xml"/>
+
+    <statistic center="0 0 0.1" extent="0.8"/>
+
+    <visual>
+        <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0"/>
+        <rgba haze="0.15 0.25 0.35 1"/>
+        <global azimuth="-130" elevation="-20"/>
+    </visual>
+
+    <asset>
+        <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="3072"/>
+        <texture type="2d" name="groundplane" builtin="checker" mark="edge" rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3"
+                 markrgb="0.8 0.8 0.8" width="300" height="300"/>
+        <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.2"/>
+    </asset>
+
+    <worldbody>
+        <light pos="0 0 1.5" dir="0 0 -1" directional="true"/>
+        <geom name="floor" size="0 0 0.05" type="plane" material="groundplane"/>
+
+        <!-- 20cm 上台阶 (10 级) → 1.5m 平台 → 20cm 下台阶 (10 级) -->
+        <geom pos="2.15 0 0.10" type="box" size="0.15 2 0.10"/>
+        <geom pos="2.45 0 0.30" type="box" size="0.15 2 0.10"/>
+        <geom pos="2.75 0 0.50" type="box" size="0.15 2 0.10"/>
+        <geom pos="3.05 0 0.70" type="box" size="0.15 2 0.10"/>
+        <geom pos="3.35 0 0.90" type="box" size="0.15 2 0.10"/>
+        <geom pos="3.65 0 1.10" type="box" size="0.15 2 0.10"/>
+        <geom pos="3.95 0 1.30" type="box" size="0.15 2 0.10"/>
+        <geom pos="4.25 0 1.50" type="box" size="0.15 2 0.10"/>
+        <geom pos="4.55 0 1.70" type="box" size="0.15 2 0.10"/>
+        <geom pos="4.85 0 1.90" type="box" size="0.15 2 0.10"/>
+
+        <geom pos="5.6 0 1.90" type="box" size="0.6 2 0.10"/>
+
+        <geom pos="6.35 0 1.90" type="box" size="0.15 2 0.10"/>
+        <geom pos="6.65 0 1.70" type="box" size="0.15 2 0.10"/>
+        <geom pos="6.95 0 1.50" type="box" size="0.15 2 0.10"/>
+        <geom pos="7.25 0 1.30" type="box" size="0.15 2 0.10"/>
+        <geom pos="7.55 0 1.10" type="box" size="0.15 2 0.10"/>
+        <geom pos="7.85 0 0.90" type="box" size="0.15 2 0.10"/>
+        <geom pos="8.15 0 0.70" type="box" size="0.15 2 0.10"/>
+        <geom pos="8.45 0 0.50" type="box" size="0.15 2 0.10"/>
+        <geom pos="8.75 0 0.30" type="box" size="0.15 2 0.10"/>
+        <geom pos="9.05 0 0.10" type="box" size="0.15 2 0.10"/>
+
+        <!-- 不同高度的箱体 (放在 +Y 方向方便测试侧向运动) -->
+        <body name="box25" pos="-5  5  0.125">
+            <geom name="g25" type="box" size="0.5 0.5 0.125" rgba="0.8 0.2 0.2 1"/>
+        </body>
+        <body name="box30" pos="-2  5  0.15">
+            <geom name="g30" type="box" size="0.5 0.5 0.15" rgba="0.2 0.8 0.2 1"/>
+        </body>
+        <body name="box35" pos="1  5  0.175">
+            <geom name="g35" type="box" size="0.5 0.5 0.175" rgba="0.2 0.2 0.8 1"/>
+        </body>
+        <body name="box40" pos="4  5  0.2">
+            <geom name="g40" type="box" size="0.5 0.5 0.2" rgba="0.8 0.8 0.2 1"/>
+        </body>
+    </worldbody>
+</mujoco>
