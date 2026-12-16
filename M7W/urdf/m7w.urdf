@@ -41,6 +41,59 @@
             </geometry>
         </collision> -->
     </link>
+
+    <link name="front_lidar">
+        <inertial>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <mass value="0"/>
+            <inertia ixx="0" ixy="0" ixz="0" iyy="0" iyz="0" izz="0"/>
+        </inertial>
+    </link>
+    <joint name="front_lidar_joint" type="fixed">
+        <origin xyz="0.301 0 -0.0322" rpy="0 0 0"/>
+        <parent link="base_link"/>
+        <child link="front_lidar"/>
+    </joint>
+    <link name="rear_lidar">
+        <inertial>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <mass value="0"/>
+            <inertia ixx="0" ixy="0" ixz="0" iyy="0" iyz="0" izz="0"/>
+        </inertial>
+    </link>
+    <joint name="rear_lidar_joint" type="fixed">
+        <!-- 后雷达朝后安装, 传感器坐标系相对 base_link 绕 z 旋转 180° -->
+        <origin xyz="-0.301 0 -0.0322" rpy="0 0 3.14159265"/>
+        <parent link="base_link"/>
+        <child link="rear_lidar"/>
+    </joint>
+
+    <link name="front_camera">
+        <inertial>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <mass value="0"/>
+            <inertia ixx="0" ixy="0" ixz="0" iyy="0" iyz="0" izz="0"/>
+        </inertial>
+    </link>
+    <joint name="front_camera_joint" type="fixed">
+        <origin xyz="0.33702 0.0475 0.0528" rpy="0 0 0"/>
+        <parent link="base_link"/>
+        <child link="front_camera"/>
+    </joint>
+    <link name="rear_camera">
+        <inertial>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <mass value="0"/>
+            <inertia ixx="0" ixy="0" ixz="0" iyy="0" iyz="0" izz="0"/>
+        </inertial>
+    </link>
+    <joint name="rear_camera_joint" type="fixed">
+        <!-- 后相机朝后安装, 传感器坐标系相对 base_link 绕 z 旋转 180° -->
+        <origin xyz="-0.33702 -0.0475 0.0528" rpy="0 0 3.14159265"/>
+        <parent link="base_link"/>
+        <child link="rear_camera"/>
+    </joint>
+
     <link name="fl_hipx">
         <inertial>
             <!-- todo:hipx的质心位置要以base为基础? -->
