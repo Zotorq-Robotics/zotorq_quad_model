@@ -1,6 +1,6 @@
 # 四足机器人模块
 
-基于 ROS Xacro 参数化建模，同一套 xacro 源文件同时生成 URDF（ROS/Gazebo）和 MJCF（MuJoCo）两种格式。
+基于 ROS Xacro 参数化建模，同一套 xacro 源文件同时生成 URDF（ROS/Gazebo）和 MJCF（MuJoCo）两种格式。M7W 为特例，不经过 xacro，详见 [M7W 型号说明](#m7w-型号说明)。
 
 ---
 
@@ -40,6 +40,15 @@ quadruped/
 │   ├── mjcf/
 │   ├── make_urdf.sh
 │   └── make_mjcf.sh
+├── M7W/                          # M7W 型号（轮足，无 xacro）
+│   ├── meshes/                   # 9 个 STL（trunk + FL/FR 各 4 个）
+│   ├── urdf/
+│   │   └── m7w.urdf
+│   └── mjcf/
+│       ├── M7W.xml
+│       ├── scene.xml             # 含 20cm 上下台阶与箱体
+│       ├── scene_flat.xml        # 纯平地场景
+│       └── terrain_assets/
 ├── xacro/                        # 共享 xacro 模板
 │   ├── zotorq.quadruped.urdf.xacro       # URDF 聚合入口
 │   ├── zotorq.quadruped.base.xacro       # 机身 base_link 定义
@@ -62,7 +71,7 @@ quadruped/
 
 ## 腿部构型
 
-L1E / L1F / M6 三个型号均采用标准四足构型，每条腿 3 个主动自由度：
+L1E / L1F / M6 三个型号均采用标准四足构型，每条腿 3 个主动自由度（M7W 为轮足构型，见下文）：
 
 | 关节 | 类型 | 轴 | 说明 |
 |------|------|-----|------|
@@ -77,48 +86,34 @@ L1E / L1F / M6 三个型号均采用标准四足构型，每条腿 3 个主动�
 
 ## 变体说明
 
-每个型号提供两种变体：
+L1E / L1F / M6 提供两种变体（M7W 无此划分）：
 
 - **common**：仅机身（`base_link`），不含顶部载荷
 - **load**：机身顶部带有载荷（雷达、摄像头等传感器组），添加 `base_load` 连杆
 
 ---
 
-## L1F 型号说明
+## M7W 型号说明
 
-L1F 是大型四足型号，腿部构型与 L1E 相同，主要规格如下：
+M7W 是轮足构型，与其他型号差异较大：
 
-| 属性 | 值 |
-|------|------|
-| 机身质量（common） | ≈ 31.8 kg |
-| 机身质量（load）   | ≈ 41.2 kg |
-| 机身尺寸           | 538 × 304 × 188 mm |
-| 大腿 / 小腿长度    | 300 / 310 mm |
-| 关节极限力矩       | 330 N·m |
-| 关节最高转速       | 12.88 rad/s |
-| 减速比             | 24 : 1 |
+- **无 xacro 源文件**：不使用共享 xacro 模板，也没有 `make_urdf.sh` / `make_mjcf.sh` 构建脚本。`urdf/m7w.urdf` 与 `mjcf/M7W.xml` 直接维护，其中 MJCF 由 URDF 人工翻译而来。
+- **无 common / load 变体**：单一模型，机身固定包含前后雷达与前后相机坐标系。
+- **轮足构型**：每条腿 4 个主动自由度，共 16 个：
 
-### URDF 变体
+| 关节 | 类型 | 轴 | 说明 |
+|------|------|-----|------|
+| hipx | revolute | X | 髋关节外摆 |
+| hipy | revolute | Y | 髋关节前摆 |
+| knee | revolute | Y | 膝关节前摆 |
+| wheel | revolute | Y | 轮毂电机驱动，±21.6 N·m / 79.3 rad/s |
 
-通过顶层 xacro 的 `collision_variant` 参数（`detailed` / `simplified`）选择碰撞体精度，`make_urdf.sh` 一次生成全部 6 个 URDF：
+腿部命名：**FL**（左前）、**FR**（右前）、**HL**（左后）、**HR**（右后）；不同于其他型号的 `RL` / `RR`。
+每条腿的关节依次为 `<leg>_hipx_joint`、`<leg>_hipy_joint`、`<leg>_knee_joint`、`<leg>_wheel_joint`。
 
-| 输出文件 | 碰撞体 | Visual | 用途 |
-|----------|--------|--------|------|
-| `L1F_common.urdf` / `L1F_load.urdf` | 精细（大小腿各 3/4 个） | STL mesh | Gazebo / MuJoCo sim2sim |
-| `L1F_common_simple_collision.urdf` / `L1F_load_simple_collision.urdf` | 简化（各 2 个 OBB） | STL mesh | 对比 visual 与碰撞体 |
-| `L1F_common_no_mesh.urdf` / `L1F_load_no_mesh.urdf` | 简化 | primitive | Isaac Gym 大规模训练 |
-
-`make_no_mesh_urdf.py` 负责把简化碰撞体转成 primitive visual，并移除 hip 的 visual/collision。
-执行 `bash make_urdf.sh --mjcf` 可在生成 URDF 后继续构建 MJCF。
-
-### MJCF 变体
-
-`mjcf/` 下除 `L1F_common` / `L1F_load` 外，还提供：
-
-- `L1F_*_actuator_sensor.xml`：带执行器与传感器
-- `L1F_*_ground.xml`：带地面场景
-- `L1F_load_stairs.xml` / `L1F_load_upper_stairs.xml`：楼梯场景
-- `L1F_*_test.xml`：调试用变体
+- **网格复用**：`meshes/` 仅提供 trunk 及 FL / FR 两套腿部网格（hipx / hipy / knee / wheel），HL 复用 FR、HR 复用 FL，通过绕 Z 轴旋转 180° 实现。
+- **碰撞体**：直接以内联几何体（box / cylinder）定义，不使用 extra collision xacro；`hipx` 无碰撞体。
+- **MJCF 说明**：`M7W.xml` 已包含浮动基座、IMU 传感器（加速度计 / 陀螺仪 / 姿态四元数）、16 个电机执行器以及腿部/轮毂电机的 `armature` / `frictionloss` 参数。`scene.xml` 提供 20cm 上下台阶与箱体场景，`scene_flat.xml` 提供纯平地场景。
 
 ---
 
@@ -163,6 +158,8 @@ bash make_urdf.sh
 cd quadruped/L1E    # 或 L1F / M6
 bash make_mjcf.sh
 ```
+
+> M7W 不使用上述构建流程，其 URDF / MJCF 文件直接维护。
 
 ---
 
